@@ -23,6 +23,9 @@
         <el-form-item label="创建时间">
           <el-input :value="createdTimeText" readonly />
         </el-form-item>
+        <el-form-item label="用户类型">
+          <el-tag :type="isAdvanced ? 'success' : 'info'">{{ isAdvanced ? '高级用户' : '普通用户' }}</el-tag>
+        </el-form-item>
         <el-form-item v-if="isSelfProfile" label="新密码" prop="password">
           <el-input v-model="form.password" type="password" placeholder="不少于6位" show-password />
         </el-form-item>
@@ -70,6 +73,7 @@ const form = ref({
   confirm: ''
 })
 const createdTime = ref('')
+const isAdvanced = ref(false)
 const createdTimeText = computed(() => createdTime.value ? dayjs(createdTime.value).format('YYYY-MM-DD HH:mm') : '未知')
 
 const rules = {
@@ -99,6 +103,7 @@ const loadProfile = async () => {
     form.value.username = data?.username || ''
     form.value.email = data?.email || ''
     createdTime.value = data?.created_time || ''
+    isAdvanced.value = data?.is_advanced === true
   } catch (e) {
     form.value.username = ''
   }

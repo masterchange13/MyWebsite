@@ -9,14 +9,18 @@
       <div class="actions">
         <el-tag :type="connected ? 'success' : 'info'">{{ connected ? '已连接' : '未连接' }}</el-tag>
         <el-button @click="terminal?.clear()">清屏</el-button>
-        <el-button v-if="connected || connecting" @click="disconnect">{{ connecting ? '取消连接' : '断开连接' }}</el-button>
+        <el-button v-if="connected || connecting" @click="stopConnection">{{ connecting ? '取消连接' : '断开连接' }}</el-button>
         <el-button v-else type="primary" :loading="checking" :disabled="!authorized || closing || activeConnection" @click="connect">连接终端</el-button>
         <el-button v-if="authorized && !connected && !connecting" type="warning" plain :loading="closing" @click="closeExisting">关闭已有连接</el-button>
       </div>
     </header>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <el-alert v-if="activeConnection || closing" :title="closing ? '正在关闭原连接并释放终端，请稍候…' : '此账号在其他页面有终端连接。点击“关闭已有连接”会结束原终端及其中运行的命令，然后可以重新连接。'" type="warning" :closable="false" show-icon />
-    <div ref="container" class="terminal-screen" aria-label="服务器交互式命令行"></div>
+    <div ref="container" class="terminal-screen" aria-label="服务器交互式命令行" @pointerup="terminal?.focus()"></div>
+    <form class="command-entry" @submit.prevent="sendCommand">
+      <el-input v-model="command" :disabled="!connected" placeholder="也可在这里输入命令，按 Enter 或点击执行" aria-label="终端命令" autocomplete="off" />
+      <el-button native-type="submit" type="primary" :disabled="!connected || !command.trim()">执行</el-button>
+    </form>
     <footer>
       <span>命令以服务器运行账号的权限执行</span>
       <div class="keys">
@@ -45,6 +49,7 @@ const authorized = ref(false)
 const activeConnection = ref(false)
 const closing = ref(false)
 const host = ref({})
+const command = ref('')
 const error = ref('')
 let terminal, fit, observer, socket, heartbeat, controller, timeout, closeTimer
 let disposed = false
@@ -58,6 +63,12 @@ function sendInput(data) {
   if (!connected.value) return
   for (const chunk of data.match(/[\s\S]{1,4096}/gu) || []) send({ type: 'input', data: chunk })
   terminal?.focus()
+}
+
+function sendCommand() {
+  if (!connected.value || !command.value.trim()) return
+  sendInput(`${command.value}\r`)
+  command.value = ''
 }
 
 function resize() {
@@ -90,6 +101,13 @@ async function closeExisting() {
     closing.value = false
     error.value = exception.response?.data?.message || '关闭原连接失败，请稍后重试。'
   }
+}
+
+function stopConnection() {
+  const wasConnected = connected.value
+  disconnect()
+  // Wait for the server to finish closing its shell before enabling reconnect.
+  if (wasConnected) closeExisting()
 }
 
 async function checkClosed(deadline) {
@@ -159,7 +177,7 @@ async function connect() {
       clearTimeout(timeout)
       connected.value = false
       connecting.value = false
-      if (!error.value) error.value = event.code === 4403 ? '终端授权已失效，请重新登录后连接。' : '终端连接已结束，可以重新连接。'
+      if (!error.value) error.value = event.code === 4403 ? '连接被拒绝，请确认当前账号为高级用户、登录有效，且后端允许当前网站地址。' : '终端连接已结束，可以重新连接。'
     }
     connection.onerror = () => {
       if (current === generation) error.value = '无法连接终端，请检查网络及服务器 WebSocket 配置。'
@@ -211,6 +229,8 @@ onBeforeUnmount(() => {
 h2 { margin: 0; font-size: 20px; }
 p { margin: 6px 0 0; font-size: 12px; color: var(--app-text-muted); overflow-wrap: anywhere; }
 .actions, .keys { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.command-entry { display: flex; gap: 8px; }
+.command-entry :deep(.el-input) { flex: 1; min-width: 0; }
 .actions :deep(.el-button), .keys :deep(.el-button) { margin-left: 0; }
 .terminal-screen { flex: 1; min-height: 180px; padding: 12px; background: #0b1020; border: 1px solid var(--app-header-border); border-radius: 10px; overflow: hidden; }
 footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--app-text-muted); }

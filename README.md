@@ -64,6 +64,10 @@ daphne -b 0.0.0.0 -p 8083 MyWebsiteBackend.asgi:application
 # Nginx 配置参考项目根目录 nginx.conf
 ```
 
+当前前端仓库的 `nginx.conf` 使用后端端口 **8083**，外层工作区的另一份示例使用 **8084**；Docker Compose 使用 **8088**。部署时让 HTTP 和 WebSocket 代理都指向实际 Daphne 端口。
+
+终端必须代理 `/terminal/ws/`（不是 `/api/terminal/ws/`），并发送 `Upgrade`、`Connection` 头。配置已包含独立规则；更新前端 `dist` 不会自动更新服务器 Nginx 配置。将该规则同步到 `sudo nginx -T` 显示的实际生效 `server` 块中，执行 `sudo nginx -t && sudo systemctl reload nginx`。成功连接应返回 **101 Switching Protocols**；若返回 **200**，检查是否落入 SPA 的 `index.html`，以及修改的配置是否对应当前访问 IP/域名的站点。后台需使用 Daphne 的 `MyWebsiteBackend.asgi:application`，不能使用仅支持 HTTP 的 WSGI 服务。
+
 ## 功能清单
 
 - 🎬 Media Hub — 视频 / 音乐 / 文档 / 电子书（TXT、EPUB 正文、PDF）/ 文件传输 / 待办清单
