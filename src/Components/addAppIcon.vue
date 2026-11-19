@@ -1,45 +1,42 @@
 <template>
   <div class="add-form">
     <div class="form-header">
-      <div class="h-title">添加应用</div>
-      <div class="h-sub">填写应用名称和协议链接</div>
+      <div class="h-title">{{ $t("添加应用") }}</div>
+      <div class="h-sub">{{ $t("填写应用名称和协议链接") }}</div>
     </div>
     <div class="form-body">
       <div class="left">
         <el-form :model="app" label-width="100px">
-          <el-form-item label="Name" prop="name">
-            <el-input v-model="app.name" placeholder="如：微信" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;Name&quot;)" prop="name">
+            <el-input v-model="app.name" :placeholder="$t(&quot;如：微信&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
-          <el-form-item label="Link" prop="link">
-            <el-input v-model="app.link" placeholder="如：weixin:// 或 vscode://" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;Link&quot;)" prop="link">
+            <el-input v-model="app.link" :placeholder="$t(&quot;如：weixin:// 或 vscode://&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
-          <el-form-item label="Image" prop="img">
-            <el-input v-model="app.img" placeholder="图标链接，可留空" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;Image&quot;)" prop="img">
+            <el-input v-model="app.img" :placeholder="$t(&quot;图标链接，可留空&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
           <el-form-item>
-            <el-button @click="resetForm">Reset</el-button>
-            <el-button type="primary" @click="submitForm">Add</el-button>
+            <el-button @click="resetForm">{{ $t("Reset") }}</el-button>
+            <el-button type="primary" @click="submitForm">{{ $t("Add") }}</el-button>
           </el-form-item>
         </el-form>
       </div>
       <div class="right">
         <div class="preview-card">
-          <img :src="previewImg" class="preview-img" alt="预览" />
-          <div class="preview-name">{{ app.name || '应用名称' }}</div>
+          <img :src="previewImg" class="preview-img" :alt="$t(&quot;预览&quot;)" />
+          <div class="preview-name">{{ app.name || $t("应用名称") }}</div>
           <div class="preview-cmd">{{ app.link || 'link' }}</div>
         </div>
-        <div class="tips">
-          - Link 为应用的自定义协议链接（类似 URL）<br />
-          - 例如：weixin:// 、vscode:// 、steam:// <br />
-          - 也可以填写命令，系统会用后端执行<br />
-          - Image 留空时将使用默认图标
-        </div>
+        <div class="tips"> {{ $t("- Link 为应用的自定义协议链接（类似 URL）") }}<br /> {{ $t("- 例如：weixin:// 、vscode:// 、steam://") }} <br /> {{ $t("- 也可以填写命令，系统会用后端执行") }}<br /> {{ $t("- Image 留空时将使用默认图标") }} </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, computed } from 'vue';
 import Message from '@/utils/message'
 import { appLauncherApi } from '@/api/appLauncherApi'
@@ -63,14 +60,14 @@ const submitForm = async () => {
         const payload = { ...app.value }
         const res = await appLauncherApi.addAppLauncher(payload)
         if (res && res.code === 200) {
-            Message.success('应用添加成功！')
+            Message.success(uiText("应用添加成功！"))
             emit('added')
             resetForm()
         } else {
-            Message.error(res?.msg || '添加失败')
+            Message.error(res?.msg || uiText("添加失败"))
         }
     } catch (error) {
-        Message.error('添加应用时出错')
+        Message.error(uiText("添加应用时出错"))
         console.error(error)
     }
 };

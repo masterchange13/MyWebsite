@@ -70,6 +70,21 @@ daphne -b 0.0.0.0 -p 8083 MyWebsiteBackend.asgi:application
 
 ## 功能清单
 
+- Entertainment → 书法学习 `/calligraphy`：笔法、墨法、构造、结字共 40 道单选题，支持按分类顺序学习、每轮不重复的随机学习、错题复习、答案解析与断点续学。学习记录按账号保存在当前浏览器，不跨设备同步。课程与手写练习在 `/calligraphy/practice`；篆刻学习在 `/sealCarving`。参考字与印稿使用系统字体，不作为碑帖原图或篆字字典。
+
+### 本地开发的 CSRF 与代理
+
+`npm run dev` 默认访问 `http://localhost`，代理到 `http://localhost:8084`（可用 `VITE_API_TARGET` 覆盖）。Vite 必须保留浏览器的 Host：`changeOrigin: false`，让 Django 收到的 Host 与浏览器 Origin 一致，端口也需一致。修改 Vite 配置后重启开发服务器。
+
+部署到 Nginx 时，API 与 WebSocket 代理使用 `proxy_set_header Host $http_host;` 保留外部访问端口，并由可信代理正确传递 `X-Forwarded-Proto`。真正的跨来源部署需通过后端 `DJANGO_PUBLIC_ORIGINS` 配置完整来源（协议、域名和端口）。来源不匹配与令牌缺失会分别提示；不要禁用 CSRF 校验来解决代理问题。
+- Plugins → 插件市场 `/plugins`：内置工具安装/卸载、按账号保存工具箱、搜索分类、网页工具发布/编辑/草稿/下架。网页插件在新标签打开，发布的是入口信息，不安装服务器可执行代码。
+- 个人资料页可上传或恢复默认头像。头像保存在后端磁盘，导航栏与聊天列表使用同一头像。
+
+- 语言切换：登录页、顶部导航栏和网站设置支持简体中文/英文。登录后保存在用户表 `language` 字段，跨设备沿用账号设置；游客选择保存在当前服务端会话。界面和学习说明统一切换，文章、聊天、用户名、社区插件内容及练习用汉字保留原文。
+- 插件安装门禁：内置工具必须安装后才能使用；菜单只显示已安装且可用的工具，直接输入网址也会校验。卸载会移除入口，工具 API 和终端 WebSocket 同时验证数据库中的安装状态。终端与摄像头还需要高级用户权限。
+
+这批功能需要同步部署后端并执行 `python manage.py migrate`，再部署新 `dist`。头像 API 与插件 API 走现有 `/api/` 代理，无需新增 Nginx 路由。
+
 - 🎬 Media Hub — 视频 / 音乐 / 文档 / 电子书（TXT、EPUB 正文、PDF）/ 文件传输 / 待办清单
 - 💻 服务器终端 — Windows / Linux / 树莓派交互式命令行，按账号授权
 - 🧭 Navigator — 常用网站快捷入口

@@ -2,26 +2,26 @@
   <div class="ebooks-page">
     <template v-if="!activeBook">
       <header class="library-header">
-        <div><h2>我的书架</h2><p>TXT · EPUB · PDF，阅读进度自动保存</p></div>
+        <div><h2>{{ $t("我的书架") }}</h2><p>{{ $t("TXT · EPUB · PDF，阅读进度自动保存") }}</p></div>
         <div class="library-actions">
-          <el-input v-model="query" placeholder="搜索书名或作者" clearable aria-label="搜索电子书" />
-          <el-button type="primary" :loading="uploading" @click="fileInput.click()">上传电子书</el-button>
+          <el-input v-model="query" :placeholder="$t(&quot;搜索书名或作者&quot;)" clearable :aria-label="$t(&quot;搜索电子书&quot;)" />
+          <el-button type="primary" :loading="uploading" @click="fileInput.click()">{{ $t("上传电子书") }}</el-button>
           <input ref="fileInput" class="file-input" type="file" accept=".txt,.epub,.pdf" multiple @change="uploadBooks" />
         </div>
       </header>
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
-      <p v-if="loading" role="status">正在加载书架…</p>
-      <el-empty v-else-if="!filteredBooks.length" :description="query ? '没有匹配的电子书' : '上传第一本书，开始阅读'" />
+      <p v-if="loading" role="status">{{ $t("正在加载书架…") }}</p>
+      <el-empty v-else-if="!filteredBooks.length" :description="query ? $t(&quot;没有匹配的电子书&quot;) : $t(&quot;上传第一本书，开始阅读&quot;)" />
       <div v-else class="book-grid">
         <article v-for="book in filteredBooks" :key="book.id" class="book-card">
-          <button class="book-cover" :class="book.format" @click="openBook(book)" :aria-label="`阅读 ${book.title}`">
-            <span class="format">{{ book.format.toUpperCase() }}</span><strong>{{ book.title }}</strong><span>{{ book.author || '未署名' }}</span>
+          <button class="book-cover" :class="book.format" @click="openBook(book)" :aria-label="$t(&quot;阅读 {0}&quot;, [book.title])">
+            <span class="format">{{ book.format.toUpperCase() }}</span><strong>{{ book.title }}</strong><span>{{ book.author || $t("未署名") }}</span>
           </button>
-          <div class="book-meta"><h3>{{ book.title }}</h3><p>{{ book.author || '未知作者' }} · {{ formatSize(book.size) }}</p><p>{{ readingLabel(book) }}</p></div>
+          <div class="book-meta"><h3>{{ book.title }}</h3><p>{{ book.author || $t("未知作者") }} · {{ formatSize(book.size) }}</p><p>{{ readingLabel(book) }}</p></div>
           <div class="book-actions">
-            <el-button type="primary" text @click="openBook(book)">{{ book.last_read_at ? '继续阅读' : '开始阅读' }}</el-button>
-            <a :href="ebooksApi.fileUrl(book.id)" download>下载</a>
-            <el-button type="danger" text @click="removeBook(book)">删除</el-button>
+            <el-button type="primary" text @click="openBook(book)">{{ book.last_read_at ? $t("继续阅读") : $t("开始阅读") }}</el-button>
+            <a :href="ebooksApi.fileUrl(book.id)" download>{{ $t("下载") }}</a>
+            <el-button type="danger" text @click="removeBook(book)">{{ $t("删除") }}</el-button>
           </div>
         </article>
       </div>
@@ -29,32 +29,32 @@
 
     <template v-else>
       <header class="reader-header">
-        <el-button @click="closeReader">返回书架</el-button>
-        <div class="reader-title"><h2>{{ activeBook.title }}</h2><span>{{ saveStatus }}</span></div>
+        <el-button @click="closeReader">{{ $t("返回书架") }}</el-button>
+        <div class="reader-title"><h2>{{ activeBook.title }}</h2><span>{{ $t(saveStatus) }}</span></div>
         <div class="reader-tools">
           <template v-if="activeBook.format !== 'pdf'">
             <el-button :disabled="fontSize <= 14" @click="fontSize -= 2">A−</el-button>
             <el-button :disabled="fontSize >= 32" @click="fontSize += 2">A+</el-button>
           </template>
-          <el-select v-model="theme" aria-label="阅读主题" class="theme-select">
-            <el-option label="护眼" value="sepia" /><el-option label="明亮" value="light" /><el-option label="夜间" value="dark" />
+          <el-select v-model="theme" :aria-label="$t(&quot;阅读主题&quot;)" class="theme-select">
+            <el-option :label="$t(&quot;护眼&quot;)" value="sepia" /><el-option :label="$t(&quot;明亮&quot;)" value="light" /><el-option :label="$t(&quot;夜间&quot;)" value="dark" />
           </el-select>
-          <a :href="ebooksApi.fileUrl(activeBook.id)" download>下载原文件</a>
+          <a :href="ebooksApi.fileUrl(activeBook.id)" download>{{ $t("下载原文件") }}</a>
         </div>
       </header>
       <div class="reader-navigation">
-        <el-button :disabled="readingLoading || position <= 1" @click="navigate(-1)">{{ activeBook.format === 'pdf' ? '上一页' : '上一章' }}</el-button>
-        <el-input-number v-if="activeBook.format === 'pdf'" :model-value="page" :min="1" :max="totalPages || 1" :disabled="!totalPages" controls-position="right" aria-label="PDF 页码" @change="changePage" />
-        <el-select v-else :model-value="chapterIndex" :disabled="readingLoading" aria-label="章节目录" @change="changeChapter">
+        <el-button :disabled="readingLoading || position <= 1" @click="navigate(-1)">{{ activeBook.format === 'pdf' ? $t("上一页") : $t("上一章") }}</el-button>
+        <el-input-number v-if="activeBook.format === 'pdf'" :model-value="page" :min="1" :max="totalPages || 1" :disabled="!totalPages" controls-position="right" :aria-label="$t(&quot;PDF 页码&quot;)" @change="changePage" />
+        <el-select v-else :model-value="chapterIndex" :disabled="readingLoading" :aria-label="$t(&quot;章节目录&quot;)" @change="changeChapter">
           <el-option v-for="(chapter, index) in activeBook.chapters" :key="index" :label="`${index + 1}. ${chapter.title}`" :value="index" />
         </el-select>
         <span>{{ position }} / {{ count || '…' }}</span>
-        <el-button :disabled="readingLoading || !count || position >= count" @click="navigate(1)">{{ activeBook.format === 'pdf' ? '下一页' : '下一章' }}</el-button>
+        <el-button :disabled="readingLoading || !count || position >= count" @click="navigate(1)">{{ activeBook.format === 'pdf' ? $t("下一页") : $t("下一章") }}</el-button>
       </div>
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
       <main ref="readerBody" class="reader-body" :class="theme" @scroll.passive="onScroll">
         <PdfReader v-if="activeBook.format === 'pdf'" :key="activeBook.id" :url="ebooksApi.fileUrl(activeBook.id)" :page="page" @loaded="pdfLoaded" />
-        <p v-else-if="readingLoading" role="status">正在加载章节…</p>
+        <p v-else-if="readingLoading" role="status">{{ $t("正在加载章节…") }}</p>
         <article v-else class="chapter" :style="{ fontSize: fontSize + 'px' }"><h3>{{ chapter.title }}</h3><div class="chapter-text">{{ chapter.text }}</div></article>
       </main>
     </template>
@@ -62,6 +62,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ebooksApi } from '@/api/ebooksApi'
@@ -93,8 +95,8 @@ const filteredBooks = computed(() => books.value.filter(book => `${book.title} $
 const position = computed(() => activeBook.value?.format === 'pdf' ? page.value : chapterIndex.value + 1)
 const count = computed(() => activeBook.value?.format === 'pdf' ? totalPages.value : activeBook.value?.chapters.length)
 const formatSize = bytes => bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
-const readingLabel = book => !book.last_read_at ? '还未开始阅读' : book.format === 'pdf' ? `上次读到第 ${book.progress.page || 1} 页` : `上次读到第 ${(book.progress.chapter || 0) + 1} 章，共 ${book.chapters.length} 章`
-const message = exception => exception.response?.data?.message || '请求失败，请检查网络并重试。'
+const readingLabel = book => !book.last_read_at ? uiText("还未开始阅读") : book.format === 'pdf' ? uiText("上次读到第 {0} 页", [book.progress.page || 1]) : uiText("上次读到第 {0} 章，共 {1} 章", [(book.progress.chapter || 0) + 1, book.chapters.length])
+const message = exception => exception.response?.data?.message || uiText("请求失败，请检查网络并重试。")
 
 async function loadBooks() {
   try {
@@ -110,21 +112,21 @@ async function uploadBooks(event) {
   error.value = ''
   try {
     for (const file of files) {
-      if (file.size > uploadLimit * 1024 * 1024) throw new Error(`每本电子书最大 ${uploadLimit} MB。`)
+      if (file.size > uploadLimit * 1024 * 1024) throw new Error(uiText("每本电子书最大 {0} MB。", [uploadLimit]))
       const form = new FormData()
       form.append('file', file)
       const response = await ebooksApi.upload(form)
       if (disposed) return
       books.value.unshift(response.data)
     }
-    ElMessage.success('电子书已加入书架')
+    ElMessage.success(uiText("电子书已加入书架"))
   } catch (exception) { if (!disposed) error.value = exception.response?.data?.message || exception.message }
   finally { if (!disposed) { uploading.value = false; event.target.value = '' } }
 }
 
 async function removeBook(book) {
   try {
-    await ElMessageBox.confirm(`删除《${book.title}》及其阅读进度？`, '删除电子书', { type: 'warning' })
+    await ElMessageBox.confirm(uiText("删除《{0}》及其阅读进度？", [book.title]), uiText("删除电子书"), { type: 'warning' })
     await ebooksApi.remove(book.id)
     books.value = books.value.filter(item => item.id !== book.id)
   } catch (exception) { if (exception !== 'cancel' && exception !== 'close') error.value = message(exception) }
@@ -145,13 +147,13 @@ async function saveProgress() {
   if (!book || readingLoading.value) return
   const data = progress()
   updateLocal(book, data)
-  saveStatus.value = '正在保存…'
+  saveStatus.value = uiText("正在保存…")
   try {
     saveChain = saveChain.catch(() => {}).then(() => ebooksApi.saveProgress(book.id, data))
     await saveChain
-    if (!disposed && activeBook.value?.id === book.id) saveStatus.value = '进度已保存'
+    if (!disposed && activeBook.value?.id === book.id) saveStatus.value = uiText("进度已保存")
   } catch {
-    if (!disposed && activeBook.value?.id === book.id) saveStatus.value = '保存失败，请检查网络'
+    if (!disposed && activeBook.value?.id === book.id) saveStatus.value = uiText("保存失败，请检查网络")
   }
 }
 

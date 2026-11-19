@@ -1,26 +1,26 @@
 <template>
   <div class="email-page">
     <div class="header">
-      <h2 class="title">📧 邮件发送</h2>
-      <p class="subtitle">配置 SMTP 后即可通过网站发送邮件</p>
+      <h2 class="title">{{ $t("📧 邮件发送") }}</h2>
+      <p class="subtitle">{{ $t("配置 SMTP 后即可通过网站发送邮件") }}</p>
     </div>
 
     <el-row :gutter="16">
       <!-- 写邮件 -->
       <el-col :xs="24" :md="14">
         <el-card shadow="hover" class="compose-card" @paste="onPaste">
-          <template #header><span class="card-title">✉️ 撰写邮件</span></template>
+          <template #header><span class="card-title">{{ $t("✉️ 撰写邮件") }}</span></template>
           <el-form label-width="80px" :label-position="isMobile ? 'top' : 'right'">
-            <el-form-item label="收件人">
-              <el-input v-model="form.to" placeholder="多个收件人用逗号分隔" />
+            <el-form-item :label="$t(&quot;收件人&quot;)">
+              <el-input v-model="form.to" :placeholder="$t(&quot;多个收件人用逗号分隔&quot;)" />
             </el-form-item>
-            <el-form-item label="主题">
-              <el-input v-model="form.subject" placeholder="邮件主题" />
+            <el-form-item :label="$t(&quot;主题&quot;)">
+              <el-input v-model="form.subject" :placeholder="$t(&quot;邮件主题&quot;)" />
             </el-form-item>
-            <el-form-item label="正文">
-              <el-input v-model="form.body" type="textarea" :rows="10" placeholder="邮件正文内容..." />
+            <el-form-item :label="$t(&quot;正文&quot;)">
+              <el-input v-model="form.body" type="textarea" :rows="10" :placeholder="$t(&quot;邮件正文内容...&quot;)" />
             </el-form-item>
-            <el-form-item label="附件">
+            <el-form-item :label="$t(&quot;附件&quot;)">
               <div class="attach-area">
                 <el-upload
                   ref="uploadRef"
@@ -31,18 +31,18 @@
                   drag
                 >
                   <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
-                  <div class="el-upload__text">拖拽文件到此处，或 <em>点击选择</em></div>
+                  <div class="el-upload__text">{{ $t("拖拽文件到此处，或") }} <em>{{ $t("点击选择") }}</em></div>
                   <template #tip>
-                    <div class="el-upload__tip">支持 PDF / Word / Excel / 图片 / 压缩包等，总大小不超过 50MB。也可以直接 Ctrl+V 粘贴文件</div>
+                    <div class="el-upload__tip">{{ $t("支持 PDF / Word / Excel / 图片 / 压缩包等，总大小不超过 50MB。也可以直接 Ctrl+V 粘贴文件") }}</div>
                   </template>
                 </el-upload>
               </div>
             </el-form-item>
             <el-form-item>
               <el-button type="primary" :loading="sending" @click="doSend">
-                {{ sending ? '发送中...' : '发送邮件' }}
+                {{ sending ? $t("发送中...") : $t("发送邮件") }}
               </el-button>
-              <el-button @click="resetForm">清空</el-button>
+              <el-button @click="resetForm">{{ $t("清空") }}</el-button>
             </el-form-item>
           </el-form>
         </el-card>
@@ -54,52 +54,52 @@
         <el-card shadow="hover" class="config-card">
           <template #header>
             <div class="card-title-row">
-              <span class="card-title">⚙️ SMTP 配置</span>
+              <span class="card-title">{{ $t("⚙️ SMTP 配置") }}</span>
               <el-button size="small" text @click="showConfig = !showConfig">
-                {{ showConfig ? '收起' : '展开' }}
+                {{ showConfig ? $t("收起") : $t("展开") }}
               </el-button>
             </div>
           </template>
           <el-collapse-transition>
             <div v-show="showConfig">
               <el-form label-width="90px" :label-position="isMobile ? 'top' : 'right'" size="small">
-                <el-form-item label="SMTP 服务器">
+                <el-form-item :label="$t(&quot;SMTP 服务器&quot;)">
                   <el-input v-model="cfg.host" placeholder="smtp.qq.com" />
                 </el-form-item>
-                <el-form-item label="端口">
+                <el-form-item :label="$t(&quot;端口&quot;)">
                   <el-input-number v-model="cfg.port" :min="1" :max="65535" />
                   <el-checkbox v-model="cfg.use_ssl" style="margin-left:8px">SSL</el-checkbox>
                 </el-form-item>
-                <el-form-item label="账号">
+                <el-form-item :label="$t(&quot;账号&quot;)">
                   <el-input v-model="cfg.username" placeholder="your@email.com" />
                 </el-form-item>
-                <el-form-item label="密码/授权码">
-                  <el-input v-model="cfg.password" type="password" show-password placeholder="SMTP 授权码" />
+                <el-form-item :label="$t(&quot;密码/授权码&quot;)">
+                  <el-input v-model="cfg.password" type="password" show-password :placeholder="$t(&quot;SMTP 授权码&quot;)" />
                 </el-form-item>
-                <el-form-item label="发件人名称">
-                  <el-input v-model="cfg.sender_name" placeholder="可选，显示在发件人处" />
+                <el-form-item :label="$t(&quot;发件人名称&quot;)">
+                  <el-input v-model="cfg.sender_name" :placeholder="$t(&quot;可选，显示在发件人处&quot;)" />
                 </el-form-item>
                 <el-form-item>
-                  <el-button type="primary" size="small" @click="saveConfig">保存配置</el-button>
+                  <el-button type="primary" size="small" @click="saveConfig">{{ $t("保存配置") }}</el-button>
                 </el-form-item>
               </el-form>
 
               <div class="config-tips">
-                <p>常用 SMTP：</p>
+                <p>{{ $t("常用 SMTP：") }}</p>
                 <table>
-                  <tr><th>邮箱</th><th>服务器</th><th>端口</th></tr>
-                  <tr><td>QQ 邮箱</td><td>smtp.qq.com</td><td>465 (SSL)</td></tr>
-                  <tr><td>163 邮箱</td><td>smtp.163.com</td><td>465 (SSL)</td></tr>
+                  <tr><th>{{ $t("邮箱") }}</th><th>{{ $t("服务器") }}</th><th>{{ $t("端口") }}</th></tr>
+                  <tr><td>{{ $t("QQ 邮箱") }}</td><td>smtp.qq.com</td><td>465 (SSL)</td></tr>
+                  <tr><td>{{ $t("163 邮箱") }}</td><td>smtp.163.com</td><td>465 (SSL)</td></tr>
                   <tr><td>Gmail</td><td>smtp.gmail.com</td><td>587 (TLS)</td></tr>
                   <tr><td>Outlook</td><td>smtp.office365.com</td><td>587 (TLS)</td></tr>
                 </table>
-                <p>💡 密码处填写邮箱的 <b>SMTP 授权码</b>，不是登录密码。</p>
+                <p>{{ $t("💡 密码处填写邮箱的") }} <b>{{ $t("SMTP 授权码") }}</b>{{ $t("，不是登录密码。") }}</p>
                 <div class="auth-guide">
-                  <p><b>如何获取授权码：</b></p>
-                  <p>📮 <b>QQ 邮箱</b>：登录 QQ 邮箱 → 设置 → 账户 → POP3/SMTP 服务 → 开启 → 按提示发短信 → 获取授权码</p>
-                  <p>📮 <b>163 邮箱</b>：登录 163 邮箱 → 设置 → POP3/SMTP/IMAP → 开启 SMTP → 设置授权码</p>
-                  <p>📮 <b>Gmail</b>：Google 账户 → 安全性 → 两步验证 → 应用专用密码 → 选择"邮件"和"其他" → 生成</p>
-                  <p>📮 <b>Outlook</b>：Microsoft 账户 → 安全性 → 高级安全性选项 → 应用密码 → 创建</p>
+                  <p><b>{{ $t("如何获取授权码：") }}</b></p>
+                  <p>📮 <b>{{ $t("QQ 邮箱") }}</b>{{ $t("：登录 QQ 邮箱 → 设置 → 账户 → POP3/SMTP 服务 → 开启 → 按提示发短信 → 获取授权码") }}</p>
+                  <p>📮 <b>{{ $t("163 邮箱") }}</b>{{ $t("：登录 163 邮箱 → 设置 → POP3/SMTP/IMAP → 开启 SMTP → 设置授权码") }}</p>
+                  <p>📮 <b>Gmail</b>{{ $t("：Google 账户 → 安全性 → 两步验证 → 应用专用密码 → 选择\"邮件\"和\"其他\" → 生成") }}</p>
+                  <p>📮 <b>Outlook</b>{{ $t("：Microsoft 账户 → 安全性 → 高级安全性选项 → 应用密码 → 创建") }}</p>
                 </div>
               </div>
             </div>
@@ -110,8 +110,8 @@
         <el-card shadow="hover" class="history-card">
           <template #header>
             <div class="card-title-row">
-              <span class="card-title">📜 发送记录</span>
-              <el-button size="small" type="danger" text @click="clearHistory" :disabled="!history.length">清空</el-button>
+              <span class="card-title">{{ $t("📜 发送记录") }}</span>
+              <el-button size="small" type="danger" text @click="clearHistory" :disabled="!history.length">{{ $t("清空") }}</el-button>
             </div>
           </template>
           <div class="history-list" v-if="history.length">
@@ -122,7 +122,7 @@
               <span class="h-status" :class="{ fail: !h.success }">{{ h.success ? '✅' : '❌' }}</span>
             </div>
           </div>
-          <div class="history-empty" v-else>暂无发送记录</div>
+          <div class="history-empty" v-else>{{ $t("暂无发送记录") }}</div>
         </el-card>
       </el-col>
     </el-row>
@@ -130,6 +130,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { emailApi } from '@/api/emailApi'
@@ -167,19 +169,19 @@ const saveConfig = async () => {
   try {
     const res = await emailApi.saveConfig({ ...cfg })
     if (res?.code === 200) {
-      ElMessage.success('SMTP 配置已保存')
+      ElMessage.success(uiText("SMTP 配置已保存"))
       loadConfig()
     } else {
-      ElMessage.error(res?.msg || '保存失败')
+      ElMessage.error(res?.msg || uiText("保存失败"))
     }
   } catch {
-    ElMessage.error('保存失败')
+    ElMessage.error(uiText("保存失败"))
   }
 }
 
 const doSend = async () => {
-  if (!form.to.trim()) return ElMessage.warning('请填写收件人')
-  if (!form.subject.trim()) return ElMessage.warning('请填写主题')
+  if (!form.to.trim()) return ElMessage.warning(uiText("请填写收件人"))
+  if (!form.subject.trim()) return ElMessage.warning(uiText("请填写主题"))
   sending.value = true
   try {
     const fd = new FormData()
@@ -192,14 +194,14 @@ const doSend = async () => {
     const res = await emailApi.send(fd)
     if (res?.code === 200) {
       const fileCount = res.data?.files || 0
-      ElMessage.success(fileCount ? `邮件发送成功（含 ${fileCount} 个附件）` : '邮件发送成功')
+      ElMessage.success(fileCount ? uiText("邮件发送成功（含 {0} 个附件）", [fileCount]) : uiText("邮件发送成功"))
       fileList.value = []
       loadHistory()
     } else {
-      ElMessage.error(res?.msg || '发送失败')
+      ElMessage.error(res?.msg || uiText("发送失败"))
     }
   } catch {
-    ElMessage.error('发送失败')
+    ElMessage.error(uiText("发送失败"))
   } finally {
     sending.value = false
   }
@@ -238,7 +240,7 @@ const onPaste = (e) => {
     })
   }
 
-  ElMessage.success(`已添加 ${realFiles.length} 个文件`)
+  ElMessage.success(uiText("已添加 {0} 个文件", [realFiles.length]))
 }
 
 const resetForm = () => {
@@ -259,7 +261,7 @@ const clearHistory = async () => {
   try {
     await emailApi.deleteHistory({})
     history.value = []
-    ElMessage.success('已清空')
+    ElMessage.success(uiText("已清空"))
   } catch {}
 }
 

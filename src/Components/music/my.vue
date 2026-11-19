@@ -16,6 +16,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { onMounted, ref, computed } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { musicApi } from '@/api/musicApi'
@@ -30,7 +32,7 @@ const getAllMusic = async () => {
         datas.value = res.data.map(item => ({
             ...item,
             cover: item.cover || 'https://via.placeholder.com/40x40?text=封面',
-            artist: item.artist || '未知歌手',
+            artist: item.artist || uiText("未知歌手"),
             duration: item.duration || 0
         }))
     }
@@ -46,7 +48,7 @@ const formatTime = (seconds) => {
 const PlayThisMusic = (index) => {
     const song = datas.value[index]
     // 触发播放事件
-    console.log('播放音乐:', song)
+    console.log(uiText("播放音乐:"), song)
 }
 
 onMounted(() => {

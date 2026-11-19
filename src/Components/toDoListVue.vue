@@ -2,11 +2,11 @@
   <div class="todo-page">
     <section class="todoapp">
     <header class="header">
-      <h1>Mission Board</h1>
+      <h1>{{ $t("Mission Board") }}</h1>
       <input
         class="new-todo"
         autofocus
-        placeholder="输入任务后按 Enter 添加..."
+        :placeholder="$t(&quot;输入任务后按 Enter 添加...&quot;)"
         @keyup.enter="addTodo"
       >
     </header>
@@ -18,7 +18,7 @@
         :checked="remaining === 0"
         @change="toggleAll"
       >
-      <label for="toggle-all">Mark all as complete</label>
+      <label for="toggle-all">{{ $t("Mark all as complete") }}</label>
       <ul class="todo-list">
         <li
           v-for="todo in filteredTodos"
@@ -32,8 +32,8 @@
             {{ todo.title }}
           </label>
           <div class="todo-time">
-            <span class="time created">创建 {{ formatTime(todo.created_time) }}</span>
-            <span class="time updated">更新 {{ formatTime(todo.updated_time) }}</span>
+            <span class="time created">{{ $t("创建") }} {{ formatTime(todo.created_time) }}</span>
+            <span class="time updated">{{ $t("更新") }} {{ formatTime(todo.updated_time) }}</span>
           </div>
           <button class="destroy" @click="removeTodo(todo)"></button>
         </div>
@@ -55,40 +55,34 @@
     <footer class="footer" v-show="todos.length">
       <span class="todo-count">
         <strong>{{ remaining }}</strong>
-        <span>{{ remaining === 1 ? ' item' : ' items' }} left</span>
+        <span>{{ $t("left") }}</span>
       </span>
       <ul class="filters">
         <li>
           <a href="#" 
             :class="{ selected: visibility === 'all' }"
-            @click.prevent="visibility = 'all'">
-            All
-          </a>
+            @click.prevent="visibility = 'all'"> {{ $t("All") }} </a>
         </li>
         <li>
           <a href="#" 
             :class="{ selected: visibility === 'active' }"
-            @click.prevent="visibility = 'active'">
-            Active
-          </a>
+            @click.prevent="visibility = 'active'"> {{ $t("Active") }} </a>
         </li>
         <li>
           <a href="#" 
             :class="{ selected: visibility === 'completed' }"
-            @click.prevent="visibility = 'completed'">
-            Completed
-          </a>
+            @click.prevent="visibility = 'completed'"> {{ $t("Completed") }} </a>
         </li>
       </ul>
-      <button class="clear-completed" @click="removeCompleted" v-show="todos.length > remaining">
-        Clear completed
-      </button>
+      <button class="clear-completed" @click="removeCompleted" v-show="todos.length > remaining"> {{ $t("Clear completed") }} </button>
     </footer>
     </section>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, computed, watchEffect } from 'vue'
 import { toDoApi } from '@/api/toDoApi'
 import { ElMessage } from 'element-plus'
@@ -152,7 +146,7 @@ function removeTodo(todo) {
   todos.value.splice(todos.value.indexOf(todo), 1)
   toDoApi.removeTodo(todo).then(response => {
     if (response.code === 200) {
-      ElMessage.success("删除成功")
+      ElMessage.success(uiText("删除成功"))
       console.log(response);
     }else{
       ElMessage.error(response.msg)
@@ -176,7 +170,7 @@ async function doneEdit(todo) {
   if (editedTodo.value !== todo || savingEdit.value) return
   const title = editTitle.value.trim()
   if (!title) {
-    ElMessage.warning('待办内容不能为空')
+    ElMessage.warning(uiText("待办内容不能为空"))
     return
   }
   if (title === todo.title) {
@@ -191,9 +185,9 @@ async function doneEdit(todo) {
       Object.assign(todo, response.data)
       editedTodo.value = null
       editTitle.value = ''
-      ElMessage.success('修改成功')
+      ElMessage.success(uiText("修改成功"))
     } else {
-      ElMessage.error(response.message || response.msg || '修改失败，请重试')
+      ElMessage.error(response.message || response.msg || uiText("修改失败，请重试"))
     }
   } catch {
     // 请求层已显示错误；保留草稿，方便重试。

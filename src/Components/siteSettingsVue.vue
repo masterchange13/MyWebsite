@@ -2,30 +2,31 @@
   <div class="site-settings-page">
     <section class="hero">
       <div>
-        <div class="eyebrow">Website Config</div>
-        <h1>网站基本配置</h1>
-        <p>统一登录页和主界面的视觉风格，并调整顶部功能顺序。</p>
-        <div class="save-status">{{ saveStatus }}</div>
+        <div class="eyebrow">{{ $t("Website Config") }}</div>
+        <h1>{{ $t("网站基本配置") }}</h1>
+        <p>{{ $t("统一登录页和主界面的视觉风格，并调整顶部功能顺序。") }}</p>
+        <div class="save-status">{{ $t(saveStatus) }}</div>
       </div>
-      <el-button type="primary" @click="resetDefaults">恢复默认</el-button>
+      <el-button type="primary" @click="resetDefaults">{{ $t("恢复默认") }}</el-button>
     </section>
 
     <div class="settings-grid">
       <el-card class="settings-card" shadow="always">
         <template #header>
-          <div class="card-title">基础信息</div>
+          <div class="card-title">{{ $t("基础信息") }}</div>
         </template>
         <el-form label-width="110px" class="settings-form">
-          <el-form-item label="网站标题">
-            <el-input v-model="websiteSettings.siteTitle" placeholder="显示在主界面顶部" />
+          <el-form-item :label="$t('Language')"><div><LanguageSwitcher /><p>{{ $t('登录后语言偏好保存在账号中，在其他设备登录也会生效。') }}</p></div></el-form-item>
+          <el-form-item :label="$t(&quot;网站标题&quot;)">
+            <el-input v-model="websiteSettings.siteTitle" :placeholder="$t(&quot;显示在主界面顶部&quot;)" />
           </el-form-item>
-          <el-form-item label="登录标题">
-            <el-input v-model="websiteSettings.loginTitle" placeholder="显示在登录页左侧" />
+          <el-form-item :label="$t(&quot;登录标题&quot;)">
+            <el-input v-model="websiteSettings.loginTitle" :placeholder="$t(&quot;显示在登录页左侧&quot;)" />
           </el-form-item>
-          <el-form-item label="登录副标题">
-            <el-input v-model="websiteSettings.loginSlogan" placeholder="显示在登录页左侧说明区域" />
+          <el-form-item :label="$t(&quot;登录副标题&quot;)">
+            <el-input v-model="websiteSettings.loginSlogan" :placeholder="$t(&quot;显示在登录页左侧说明区域&quot;)" />
           </el-form-item>
-          <el-form-item label="背景动效">
+          <el-form-item :label="$t(&quot;背景动效&quot;)">
             <el-switch v-model="websiteSettings.showPetals" />
           </el-form-item>
         </el-form>
@@ -33,7 +34,7 @@
 
       <el-card class="settings-card" shadow="always">
         <template #header>
-          <div class="card-title">主题</div>
+          <div class="card-title">{{ $t("主题") }}</div>
         </template>
         <div class="theme-list">
           <button
@@ -55,11 +56,11 @@
 
       <el-card class="settings-card" shadow="always">
         <template #header>
-          <div class="card-title">样式细节</div>
+          <div class="card-title">{{ $t("样式细节") }}</div>
         </template>
         <div class="style-groups">
           <div class="style-group">
-            <div class="style-label">布局密度</div>
+            <div class="style-label">{{ $t("布局密度") }}</div>
             <div class="option-list">
               <button
                 v-for="item in densityOptions"
@@ -76,7 +77,7 @@
           </div>
 
           <div class="style-group">
-            <div class="style-label">面板质感</div>
+            <div class="style-label">{{ $t("面板质感") }}</div>
             <div class="option-list">
               <button
                 v-for="item in surfaceStyleOptions"
@@ -93,7 +94,7 @@
           </div>
 
           <div class="style-group">
-            <div class="style-label">圆角风格</div>
+            <div class="style-label">{{ $t("圆角风格") }}</div>
             <div class="option-list">
               <button
                 v-for="item in cornerStyleOptions"
@@ -110,7 +111,7 @@
           </div>
 
           <div class="style-group">
-            <div class="style-label">字体比例</div>
+            <div class="style-label">{{ $t("字体比例") }}</div>
             <div class="option-list">
               <button
                 v-for="item in fontScaleOptions"
@@ -130,13 +131,13 @@
 
       <el-card class="settings-card nav-card" shadow="always">
         <template #header>
-          <div class="card-title">顶部功能顺序</div>
+          <div class="card-title">{{ $t("顶部功能顺序") }}</div>
         </template>
         <div class="sort-list">
           <div v-for="(item, index) in orderedTopLevelItems" :key="item.id" class="sort-row">
             <div>
               <div class="sort-label">{{ item.label }}</div>
-              <div class="sort-sub">{{ item.type === 'submenu' ? '一级菜单' : '直接入口' }}</div>
+              <div class="sort-sub">{{ item.type === 'submenu' ? $t("一级菜单") : $t("直接入口") }}</div>
             </div>
             <div class="sort-actions">
               <el-button circle size="small" :disabled="index === 0" @click="websiteSettings.moveTopLevelItem(index, 'up')">
@@ -152,7 +153,7 @@
 
       <el-card class="settings-card nav-card" shadow="always">
         <template #header>
-          <div class="card-title">Media Hub 顺序</div>
+          <div class="card-title">{{ $t("Media Hub 顺序") }}</div>
         </template>
         <div class="sort-list">
           <div v-for="(item, index) in orderedMediaItems" :key="item.id" class="sort-row">
@@ -174,7 +175,7 @@
 
       <el-card class="settings-card nav-card" shadow="always">
         <template #header>
-          <div class="card-title">Tools 顺序</div>
+          <div class="card-title">{{ $t("Tools 顺序") }}</div>
         </template>
         <div class="sort-list">
           <div v-for="(item, index) in orderedToolItems" :key="item.id" class="sort-row">
@@ -193,11 +194,25 @@
           </div>
         </div>
       </el-card>
+      <el-card class="settings-card nav-card" shadow="always">
+        <template #header><div class="card-title">{{ $t("Entertainment 顺序") }}</div></template>
+        <div class="sort-list">
+          <div v-for="(item, index) in orderedEntertainmentItems" :key="item.id" class="sort-row">
+            <div><div class="sort-label">{{ item.label }}</div><div class="sort-sub">{{ item.path }}</div></div>
+            <div class="sort-actions">
+              <el-button circle size="small" :disabled="index === 0" @click="websiteSettings.moveSubmenuItem('entertainment', index, 'up')"><el-icon><ArrowUp /></el-icon></el-button>
+              <el-button circle size="small" :disabled="index === orderedEntertainmentItems.length - 1" @click="websiteSettings.moveSubmenuItem('entertainment', index, 'down')"><el-icon><ArrowDown /></el-icon></el-button>
+            </div>
+          </div>
+        </div>
+      </el-card>
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
@@ -214,7 +229,7 @@ import {
 
 const websiteSettings = useWebsiteSettingsStore()
 const saveTimer = ref(null)
-const saveStatus = ref('已从数据库加载配置')
+const saveStatus = ref(uiText("已从数据库加载配置"))
 const suspendAutoSave = ref(false)
 
 const orderedTopLevelItems = computed(() =>
@@ -222,6 +237,7 @@ const orderedTopLevelItems = computed(() =>
 )
 const orderedMediaItems = computed(() => getOrderedSubmenuItems('media', websiteSettings.submenuOrders.media))
 const orderedToolItems = computed(() => getOrderedSubmenuItems('tools', websiteSettings.submenuOrders.tools))
+const orderedEntertainmentItems = computed(() => getOrderedSubmenuItems('entertainment', websiteSettings.submenuOrders.entertainment))
 const settingsSignature = computed(() => JSON.stringify({
   siteTitle: websiteSettings.siteTitle,
   loginTitle: websiteSettings.loginTitle,
@@ -237,18 +253,18 @@ const settingsSignature = computed(() => JSON.stringify({
 }))
 
 const persistSettings = async () => {
-  saveStatus.value = '正在保存到数据库...'
+  saveStatus.value = uiText("正在保存到数据库...")
   suspendAutoSave.value = true
   try {
     const res = await websiteSettings.saveSettings()
     if (res?.code === 200) {
-      saveStatus.value = '已保存到数据库'
+      saveStatus.value = uiText("已保存到数据库")
       return
     }
-    saveStatus.value = '保存失败'
+    saveStatus.value = uiText("保存失败")
   } catch (_error) {
-    saveStatus.value = '保存失败'
-    ElMessage.error('网站配置保存失败')
+    saveStatus.value = uiText("保存失败")
+    ElMessage.error(uiText("网站配置保存失败"))
   } finally {
     suspendAutoSave.value = false
   }
@@ -256,7 +272,7 @@ const persistSettings = async () => {
 
 const scheduleSave = () => {
   if (saveTimer.value) clearTimeout(saveTimer.value)
-  saveStatus.value = '等待保存...'
+  saveStatus.value = uiText("等待保存...")
   saveTimer.value = setTimeout(() => {
     persistSettings()
   }, 500)

@@ -3,27 +3,27 @@
     <div class="qimen-column qimen-left">
       <el-card class="qimen-panel qimen-form-panel" shadow="always">
         <div class="panel-head">
-          <div class="title">奇门遁甲推盘</div>
+          <div class="title">{{ $t("奇门遁甲推盘") }}</div>
         </div>
         <el-form :model="form" label-width="90px" class="form-grid" @submit.prevent="calc">
-          <el-form-item label="时间">
+          <el-form-item :label="$t(&quot;时间&quot;)">
             <el-date-picker v-model="form.datetime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" />
           </el-form-item>
-          <el-form-item label="地点">
-            <el-input v-model="form.location" placeholder="请输入地点或经纬度" />
+          <el-form-item :label="$t(&quot;地点&quot;)">
+            <el-input v-model="form.location" :placeholder="$t(&quot;请输入地点或经纬度&quot;)" />
           </el-form-item>
-          <el-form-item label="主题">
-            <el-input v-model="form.topic" placeholder="例如：求财/姻缘/考试/出行" />
+          <el-form-item :label="$t(&quot;主题&quot;)">
+            <el-input v-model="form.topic" :placeholder="$t(&quot;例如：求财/姻缘/考试/出行&quot;)" />
           </el-form-item>
-          <el-form-item label="阳历">
+          <el-form-item :label="$t(&quot;阳历&quot;)">
             <el-switch v-model="form.solar" />
           </el-form-item>
-          <el-form-item label="AI分析">
+          <el-form-item :label="$t(&quot;AI分析&quot;)">
             <el-switch v-model="form.analyze" />
           </el-form-item>
           <div class="form-actions">
-            <el-button type="primary" native-type="submit" :loading="submitting">推盘</el-button>
-            <el-button native-type="button" @click="reset">重置</el-button>
+            <el-button type="primary" native-type="submit" :loading="submitting">{{ $t("推盘") }}</el-button>
+            <el-button native-type="button" @click="reset">{{ $t("重置") }}</el-button>
           </div>
         </el-form>
       </el-card>
@@ -31,9 +31,9 @@
       <el-card class="qimen-panel qimen-history-panel" shadow="always">
         <div class="panel-head history-header">
           <div>
-            <span>历史推盘</span>
+            <span>{{ $t("历史推盘") }}</span>
           </div>
-          <el-button size="small" link :loading="historyLoading" @click="loadHistory">刷新</el-button>
+          <el-button size="small" link :loading="historyLoading" @click="loadHistory">{{ $t("刷新") }}</el-button>
         </div>
         <div class="history-list panel-body">
             <button
@@ -44,11 +44,11 @@
               :class="{ active: currentCalcId === item.id }"
               @click="openHistory(item.id)"
             >
-              <span class="history-main">{{ item.topic || '未填写主题' }}</span>
+              <span class="history-main">{{ item.topic || $t("未填写主题") }}</span>
               <span class="history-sub">{{ item.datetime || formatHistoryTime(item.created_time) }}</span>
-              <span class="history-sub">{{ item.location || '未填写地点' }} · {{ historyStatusText(item.analysis_status) }}</span>
+              <span class="history-sub">{{ item.location || $t("未填写地点") }} · {{ historyStatusText(item.analysis_status) }}</span>
             </button>
-            <div v-if="!historyLoading && historyRecords.length === 0" class="history-empty">暂无历史推盘</div>
+            <div v-if="!historyLoading && historyRecords.length === 0" class="history-empty">{{ $t("暂无历史推盘") }}</div>
         </div>
       </el-card>
     </div>
@@ -58,9 +58,9 @@
         <div class="panel-body result-body">
         <div class="result-header">
           <div class="legend">
-            <span class="lg gate">八门</span>
-            <span class="lg star">九星</span>
-            <span class="lg god">八神</span>
+            <span class="lg gate">{{ $t("八门") }}</span>
+            <span class="lg star">{{ $t("九星") }}</span>
+            <span class="lg god">{{ $t("八神") }}</span>
           </div>
         </div>
         <div class="palace-grid">
@@ -84,9 +84,9 @@
 
       <el-card class="qimen-panel qimen-analysis" shadow="always" v-if="analysis || analyzing || analysisStatus === 'failed'">
         <div class="panel-body analysis-body">
-        <div class="a-title" :data-status="analyzing ? '分析中…' : ''">分析结果</div>
+        <div class="a-title" :data-status="analyzing ? $t(&quot;分析中…&quot;) : ''">{{ $t("分析结果") }}</div>
         <div class="a-meta">
-          <span class="provider">{{ analysis?.provider || '未知来源' }}</span>
+          <span class="provider">{{ analysis?.provider || $t("未知来源") }}</span>
           <span class="model">{{ analysis?.model || '' }}</span>
         </div>
         <div class="a-text">
@@ -99,6 +99,8 @@
   </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
@@ -113,15 +115,15 @@ const form = reactive({
 })
 
 const palaces = ref([
-  { name: '坎一', position: '北', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '坤二', position: '西南', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '震三', position: '东', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '巽四', position: '东南', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '中五', position: '中', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '乾六', position: '西北', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '兑七', position: '西', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '艮八', position: '东北', gate: '-', star: '-', god: '-', tip: '-' },
-  { name: '离九', position: '南', gate: '-', star: '-', god: '-', tip: '-' }
+  { name: '坎一', position: uiText("北"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '坤二', position: uiText("西南"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '震三', position: uiText("东"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '巽四', position: uiText("东南"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '中五', position: uiText("中"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '乾六', position: uiText("西北"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '兑七', position: uiText("西"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '艮八', position: uiText("东北"), gate: '-', star: '-', god: '-', tip: '-' },
+  { name: '离九', position: uiText("南"), gate: '-', star: '-', god: '-', tip: '-' }
 ])
 
 const displayDatetime = ref(form.datetime)
@@ -137,24 +139,24 @@ const pendingStorageKey = 'qimen_pending_calc_id'
 const analysisStatusText = computed(() => {
   const map = {
     none: '',
-    pending: '等待中',
-    running: '分析中',
-    success: '已完成',
-    failed: '失败'
+    pending: uiText("等待中"),
+    running: uiText("分析中"),
+    success: uiText("已完成"),
+    failed: uiText("失败")
   }
   return map[analysisStatus.value] || ''
 })
 const historyStatusText = (status) => {
   const map = {
-    none: '未分析',
-    pending: '等待中',
-    running: '分析中',
-    success: '已完成',
-    failed: '失败'
+    none: uiText("未分析"),
+    pending: uiText("等待中"),
+    running: uiText("分析中"),
+    success: uiText("已完成"),
+    failed: uiText("失败")
   }
-  return map[status] || '未知'
+  return map[status] || uiText("未知")
 }
-const formatHistoryTime = (value) => value ? dayjs(value).format('YYYY-MM-DD HH:mm') : '未知时间'
+const formatHistoryTime = (value) => value ? dayjs(value).format('YYYY-MM-DD HH:mm') : uiText("未知时间")
 const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const renderMarkdown = (src) => {
   let text = String(src || '')
@@ -311,13 +313,13 @@ const applyServerData = (data) => {
     analysis.value = data.analysis
   } else if (['pending', 'running'].includes(analysisStatus.value)) {
     analysis.value = {
-      text: 'AI分析正在后台运行，可以先使用页面其他功能。分析完成后回到本页会自动显示结果。',
+      text: uiText("AI分析正在后台运行，可以先使用页面其他功能。分析完成后回到本页会自动显示结果。"),
       provider: 'deepseek',
       model: ''
     }
   } else if (analysisStatus.value === 'failed') {
     analysis.value = {
-      text: `分析失败：${data?.analysis_error || '未知错误'}`,
+      text: uiText("分析失败：{0}", [data?.analysis_error || uiText("未知错误")]),
       provider: 'deepseek',
       model: ''
     }
@@ -337,15 +339,15 @@ const pollAnalysisResult = async (id, notifyDone = true) => {
     const ok = applyServerData(res.data)
     if (!ok) return
 
-    if (['success', 'failed', 'none'].includes(analysisStatus.value)) {
+    if (["success", 'failed', 'none'].includes(analysisStatus.value)) {
       clearAnalysisPolling()
       forgetPending(id)
       analyzing.value = false
       if (notifyDone && analysisStatus.value === 'success') {
-        ElMessage.success('AI分析完成')
+        ElMessage.success(uiText("AI分析完成"))
       }
       if (notifyDone && analysisStatus.value === 'failed') {
-        ElMessage.warning('AI分析失败，已保存失败状态')
+        ElMessage.warning(uiText("AI分析失败，已保存失败状态"))
       }
     }
   } catch (e) {
@@ -380,7 +382,7 @@ const openHistory = async (id) => {
   try {
     const res = await qiMenApi.result(id)
     if (res?.code !== 200 || !applyServerData(res.data)) {
-      ElMessage.warning('历史记录加载失败')
+      ElMessage.warning(uiText("历史记录加载失败"))
       return
     }
     const input = res.data?.input || {}
@@ -395,7 +397,7 @@ const openHistory = async (id) => {
       forgetPending(id)
     }
   } catch (e) {
-    ElMessage.warning('历史记录加载失败')
+    ElMessage.warning(uiText("历史记录加载失败"))
   }
 }
 
@@ -408,7 +410,7 @@ const calc = async () => {
     analyzing.value = !!form.analyze
     analysisStatus.value = form.analyze ? 'pending' : 'none'
     analysis.value = form.analyze ? {
-      text: 'AI分析任务正在创建，页面不会被长时间占用。',
+      text: uiText("AI分析任务正在创建，页面不会被长时间占用。"),
       provider: 'deepseek',
       model: ''
     } : null
@@ -418,15 +420,15 @@ const calc = async () => {
       if (applyServerData(data)) {
         if (['pending', 'running'].includes(analysisStatus.value) && currentCalcId.value) {
           startAnalysisPolling(currentCalcId.value)
-          ElMessage.success('推盘成功，AI分析已在后台运行')
+          ElMessage.success(uiText("推盘成功，AI分析已在后台运行"))
         } else {
           clearAnalysisPolling()
-          ElMessage.success('推盘成功')
+          ElMessage.success(uiText("推盘成功"))
         }
         loadHistory()
         return
       }
-      ElMessage.warning('返回格式不符，使用本地推盘')
+      ElMessage.warning(uiText("返回格式不符，使用本地推盘"))
       localCalc()
       analysis.value = null
       analyzing.value = false
@@ -434,7 +436,7 @@ const calc = async () => {
       analysisStatus.value = 'none'
       return
     }
-    ElMessage.warning(res?.message || '后端无结果，使用本地推盘')
+    ElMessage.warning(res?.message || uiText("后端无结果，使用本地推盘"))
     localCalc()
     analysis.value = null
     analyzing.value = false
@@ -444,11 +446,11 @@ const calc = async () => {
     const code = e?.response?.data?.code
     const id = e?.response?.data?.data?.id
     if (code === 502 && id) {
-      analysis.value = { text: `分析任务已创建（ID: ${id}），当前排盘已保存。分析完成后请稍后重试或查看历史记录。`, provider: 'deepseek', model: '' }
-      ElMessage.warning('AI分析耗时较长，任务已创建')
+      analysis.value = { text: uiText("分析任务已创建（ID: {0}），当前排盘已保存。分析完成后请稍后重试或查看历史记录。", [id]), provider: 'deepseek', model: '' }
+      ElMessage.warning(uiText("AI分析耗时较长，任务已创建"))
     } else {
       localCalc()
-      ElMessage.warning('后端不可用，使用本地推盘')
+      ElMessage.warning(uiText("后端不可用，使用本地推盘"))
       analysis.value = null
       currentCalcId.value = null
       analysisStatus.value = 'none'
@@ -483,7 +485,7 @@ onMounted(async () => {
   analysisStatus.value = 'pending'
   analyzing.value = true
   analysis.value = {
-    text: '正在恢复上次未完成的AI分析任务，完成后会自动显示结果。',
+    text: uiText("正在恢复上次未完成的AI分析任务，完成后会自动显示结果。"),
     provider: 'deepseek',
     model: ''
   }

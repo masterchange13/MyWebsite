@@ -3,50 +3,50 @@
     <!-- 顶部：标题 + 操作 -->
     <div class="tt-header">
       <div class="tt-heading">
-        <h2 class="tt-title">学生课表</h2>
-        <p class="tt-subtitle">自行填写上课时间与地点 · 支持周次</p>
+        <h2 class="tt-title">{{ $t("学生课表") }}</h2>
+        <p class="tt-subtitle">{{ $t("自行填写上课时间与地点 · 支持周次") }}</p>
       </div>
       <div class="tt-actions">
-        <el-select v-model="currentWeekFilter" size="small" class="tt-week-filter" placeholder="周次筛选">
-          <el-option :value="0" label="全部周次" />
-          <el-option v-for="w in 25" :key="w" :value="w" :label="`第 ${w} 周`" />
+        <el-select v-model="currentWeekFilter" size="small" class="tt-week-filter" :placeholder="$t(&quot;周次筛选&quot;)">
+          <el-option :value="0" :label="$t(&quot;全部周次&quot;)" />
+          <el-option v-for="w in 25" :key="w" :value="w" :label="$t(&quot;第 {0} 周&quot;, [w])" />
         </el-select>
-        <el-button size="small" @click="openConfigDialog">节次设置</el-button>
-        <el-button type="primary" size="small" @click="openAdd(0, 0)">添加课程</el-button>
+        <el-button size="small" @click="openConfigDialog">{{ $t("节次设置") }}</el-button>
+        <el-button type="primary" size="small" @click="openAdd(0, 0)">{{ $t("添加课程") }}</el-button>
       </div>
     </div>
 
     <!-- 加载态 -->
     <div v-if="loading" class="tt-state">
       <div class="tt-state-icon">⏳</div>
-      <p>加载中...</p>
+      <p>{{ $t("加载中...") }}</p>
     </div>
 
     <!-- 未登录 -->
     <div v-else-if="authError" class="tt-state">
       <div class="tt-state-icon">🔒</div>
-      <p>请先登录后使用课表</p>
+      <p>{{ $t("请先登录后使用课表") }}</p>
     </div>
 
     <!-- 空态 -->
     <div v-else-if="entries.length === 0" class="tt-state">
       <div class="tt-state-icon">📭</div>
-      <p>暂无课程</p>
-      <el-button type="primary" size="small" @click="openAdd(0, 0)">添加第一门课</el-button>
+      <p>{{ $t("暂无课程") }}</p>
+      <el-button type="primary" size="small" @click="openAdd(0, 0)">{{ $t("添加第一门课") }}</el-button>
     </div>
 
     <!-- 课表网格 -->
     <div v-else class="tt-grid-scroll">
       <div class="tt-grid" :style="{ '--period-count': config.total }">
         <!-- 左上角 -->
-        <div class="tt-corner">节次</div>
+        <div class="tt-corner">{{ $t("节次") }}</div>
         <!-- 星期表头 -->
         <div
           v-for="(d, i) in DAYS"
           :key="d"
           class="tt-day-head"
           :style="{ gridColumn: i + 2, gridRow: 1 }"
-        >{{ d }}</div>
+        >{{ $t(d) }}</div>
         <!-- 节次标签 -->
         <div
           v-for="p in config.total"
@@ -54,7 +54,7 @@
           class="tt-period-label"
           :style="{ gridColumn: 1, gridRow: p + 1 }"
         >
-          <span class="tt-period-n">第{{ p }}节</span>
+          <span class="tt-period-n">{{ $t("第") }}{{ p }}{{ $t("节") }}</span>
           <span class="tt-period-t">{{ periodTime(p) }}</span>
         </div>
         <!-- 背景点击格（点击添加该时段课程） -->
@@ -83,46 +83,46 @@
     </div>
 
     <!-- 添加/编辑课程对话框 -->
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑课程' : '添加课程'" width="520px">
+    <el-dialog v-model="dialogVisible" :title="isEdit ? $t(&quot;编辑课程&quot;) : $t(&quot;添加课程&quot;)" width="520px">
       <el-form :model="editForm" label-width="100px">
-        <el-form-item label="课程名称" required>
-          <el-input v-model="editForm.name" placeholder="如：高等数学" maxlength="120" />
+        <el-form-item :label="$t(&quot;课程名称&quot;)" required>
+          <el-input v-model="editForm.name" :placeholder="$t(&quot;如：高等数学&quot;)" maxlength="120" />
         </el-form-item>
-        <el-form-item label="教师">
-          <el-input v-model="editForm.teacher" placeholder="选填" maxlength="120" />
+        <el-form-item :label="$t(&quot;教师&quot;)">
+          <el-input v-model="editForm.teacher" :placeholder="$t(&quot;选填&quot;)" maxlength="120" />
         </el-form-item>
-        <el-form-item label="上课地点" required>
-          <el-input v-model="editForm.location" placeholder="如：教学楼A-101" maxlength="120" />
+        <el-form-item :label="$t(&quot;上课地点&quot;)" required>
+          <el-input v-model="editForm.location" :placeholder="$t(&quot;如：教学楼A-101&quot;)" maxlength="120" />
         </el-form-item>
-        <el-form-item label="星期">
+        <el-form-item :label="$t(&quot;星期&quot;)">
           <el-select v-model="editForm.day_of_week">
-            <el-option v-for="(d, i) in DAYS" :key="d" :value="i + 1" :label="d" />
+            <el-option v-for="(d, i) in DAYS" :key="d" :value="i + 1" :label="$t(d)" />
           </el-select>
         </el-form-item>
-        <el-form-item label="节次">
+        <el-form-item :label="$t(&quot;节次&quot;)">
           <div class="range-row">
             <el-input-number v-model="editForm.start_period" :min="1" :max="config.total" size="small" />
-            <span class="range-sep">至</span>
+            <span class="range-sep">{{ $t("至") }}</span>
             <el-input-number v-model="editForm.end_period" :min="1" :max="config.total" size="small" />
-            <span class="range-hint">第 {{ editForm.start_period }}~{{ editForm.end_period }} 节</span>
+            <span class="range-hint">{{ $t("第") }} {{ editForm.start_period }}~{{ editForm.end_period }} {{ $t("节") }}</span>
           </div>
         </el-form-item>
-        <el-form-item label="周次">
+        <el-form-item :label="$t(&quot;周次&quot;)">
           <div class="range-row">
             <el-input-number v-model="editForm.week_start" :min="1" :max="25" size="small" />
-            <span class="range-sep">至</span>
+            <span class="range-sep">{{ $t("至") }}</span>
             <el-input-number v-model="editForm.week_end" :min="1" :max="25" size="small" />
-            <span class="range-hint">周</span>
+            <span class="range-hint">{{ $t("周") }}</span>
           </div>
         </el-form-item>
-        <el-form-item label="单双周">
+        <el-form-item :label="$t(&quot;单双周&quot;)">
           <el-radio-group v-model="editForm.week_type">
-            <el-radio value="all">每周</el-radio>
-            <el-radio value="odd">单周</el-radio>
-            <el-radio value="even">双周</el-radio>
+            <el-radio value="all">{{ $t("每周") }}</el-radio>
+            <el-radio value="odd">{{ $t("单周") }}</el-radio>
+            <el-radio value="even">{{ $t("双周") }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="颜色">
+        <el-form-item :label="$t(&quot;颜色&quot;)">
           <div class="color-row">
             <button
               v-for="c in PALETTE"
@@ -133,49 +133,51 @@
               :style="{ background: c }"
               @click="editForm.color = c"
             ></button>
-            <input v-model="editForm.color" type="color" class="color-input" title="自定义颜色" />
+            <input v-model="editForm.color" type="color" class="color-input" :title="$t(&quot;自定义颜色&quot;)" />
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button v-if="isEdit" type="danger" link @click="removeEntry()">删除课程</el-button>
+          <el-button v-if="isEdit" type="danger" link @click="removeEntry()">{{ $t("删除课程") }}</el-button>
           <span class="footer-spacer"></span>
-          <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="saveEntry">保存</el-button>
+          <el-button @click="dialogVisible = false">{{ $t("取消") }}</el-button>
+          <el-button type="primary" @click="saveEntry">{{ $t("保存") }}</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 节次设置对话框 -->
-    <el-dialog v-model="configDialogVisible" title="节次设置" width="520px">
-      <p class="config-hint">配置每天的节次与上课时间（1~20 节）</p>
+    <el-dialog v-model="configDialogVisible" :title="$t(&quot;节次设置&quot;)" width="520px">
+      <p class="config-hint">{{ $t("配置每天的节次与上课时间（1~20 节）") }}</p>
       <div class="config-list">
         <div v-for="(p, i) in configDraft" :key="i" class="config-row">
-          <span class="config-n">第{{ i + 1 }}节</span>
-          <el-time-picker v-model="p.start" format="HH:mm" value-format="HH:mm" size="small" placeholder="开始时间" />
+          <span class="config-n">{{ $t("第") }}{{ i + 1 }}{{ $t("节") }}</span>
+          <el-time-picker v-model="p.start" format="HH:mm" value-format="HH:mm" size="small" :placeholder="$t(&quot;开始时间&quot;)" />
           <span class="range-sep">-</span>
-          <el-time-picker v-model="p.end" format="HH:mm" value-format="HH:mm" size="small" placeholder="结束时间" />
-          <el-button link type="danger" :disabled="configDraft.length <= 1" @click="removePeriodRow(i)">删除</el-button>
+          <el-time-picker v-model="p.end" format="HH:mm" value-format="HH:mm" size="small" :placeholder="$t(&quot;结束时间&quot;)" />
+          <el-button link type="danger" :disabled="configDraft.length <= 1" @click="removePeriodRow(i)">{{ $t("删除") }}</el-button>
         </div>
       </div>
       <div class="config-actions">
-        <el-button size="small" :disabled="configDraft.length >= 20" @click="addPeriodRow">+ 添加节次</el-button>
+        <el-button size="small" :disabled="configDraft.length >= 20" @click="addPeriodRow">{{ $t("+ 添加节次") }}</el-button>
       </div>
       <template #footer>
-        <el-button @click="configDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveConfig">保存</el-button>
+        <el-button @click="configDialogVisible = false">{{ $t("取消") }}</el-button>
+        <el-button type="primary" @click="saveConfig">{{ $t("保存") }}</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { timetableApi } from '@/api/timetableApi'
 
-const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const DAYS = [uiText("周一"), uiText("周二"), uiText("周三"), uiText("周四"), uiText("周五"), uiText("周六"), uiText("周日")]
 const PALETTE = ['#00f5ff', '#ff00cc', '#40ce8f', '#ffb020', '#7c6cff', '#ff6b6b', '#4da3ff', '#f7a1c4']
 
 const DEFAULT_EDIT_FORM = () => ({
@@ -212,7 +214,7 @@ const loadData = async () => {
     if (listRes.code === 200) {
       entries.value = listRes.data || []
     } else {
-      ElMessage.error(listRes.message || '加载失败')
+      ElMessage.error(listRes.message || uiText("加载失败"))
     }
     if (configRes.code === 200) {
       config.value = { periods: configRes.data.periods || [], total: configRes.data.total || 0 }
@@ -283,8 +285,8 @@ const periodTime = (n) => {
 }
 
 const weekBadge = (e) => {
-  const range = e.week_start === e.week_end ? `${e.week_start}周` : `${e.week_start}-${e.week_end}周`
-  const suffix = e.week_type === 'odd' ? '·单周' : e.week_type === 'even' ? '·双周' : ''
+  const range = e.week_start === e.week_end ? uiText("{0}周", [e.week_start]) : uiText("{0}-{1}周", [e.week_start, e.week_end])
+  const suffix = e.week_type === 'odd' ? uiText("·单周") : e.week_type === 'even' ? uiText("·双周") : ''
   return range + suffix
 }
 
@@ -328,21 +330,21 @@ const openEdit = (e) => {
 }
 
 const saveEntry = async () => {
-  if (!editForm.name.trim()) return ElMessage.warning('请输入课程名称')
-  if (!editForm.location.trim()) return ElMessage.warning('请输入上课地点')
-  if (editForm.end_period < editForm.start_period) return ElMessage.warning('结束节次不能小于开始节次')
-  if (editForm.week_end < editForm.week_start) return ElMessage.warning('结束周不能小于起始周')
+  if (!editForm.name.trim()) return ElMessage.warning(uiText("请输入课程名称"))
+  if (!editForm.location.trim()) return ElMessage.warning(uiText("请输入上课地点"))
+  if (editForm.end_period < editForm.start_period) return ElMessage.warning(uiText("结束节次不能小于开始节次"))
+  if (editForm.week_end < editForm.week_start) return ElMessage.warning(uiText("结束周不能小于起始周"))
 
   const payload = { ...editForm, name: editForm.name.trim(), location: editForm.location.trim() }
   const api = isEdit.value ? timetableApi.updateEntry : timetableApi.addEntry
   try {
     const res = await api(payload)
     if (res.code === 200) {
-      ElMessage.success(isEdit.value ? '课程已更新' : '课程已添加')
+      ElMessage.success(isEdit.value ? uiText("课程已更新") : uiText("课程已添加"))
       dialogVisible.value = false
       loadData()
     } else {
-      ElMessage.error(res.message || '保存失败')
+      ElMessage.error(res.message || uiText("保存失败"))
     }
   } catch (err) {
     console.log(err)
@@ -352,9 +354,9 @@ const saveEntry = async () => {
 const removeEntry = async () => {
   if (!editForm.id) return
   try {
-    await ElMessageBox.confirm('确定删除该课程吗？', '删除确认', {
-      confirmButtonText: '删除',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(uiText("确定删除该课程吗？"), uiText("删除确认"), {
+      confirmButtonText: uiText("删除"),
+      cancelButtonText: uiText("取消"),
       type: 'warning',
     })
   } catch {
@@ -363,11 +365,11 @@ const removeEntry = async () => {
   try {
     const res = await timetableApi.removeEntry({ id: editForm.id })
     if (res.code === 200) {
-      ElMessage.success('课程已删除')
+      ElMessage.success(uiText("课程已删除"))
       dialogVisible.value = false
       loadData()
     } else {
-      ElMessage.error(res.message || '删除失败')
+      ElMessage.error(res.message || uiText("删除失败"))
     }
   } catch (err) {
     console.log(err)
@@ -386,21 +388,21 @@ const removePeriodRow = (i) => configDraft.value.splice(i, 1)
 
 const saveConfig = async () => {
   for (const p of configDraft.value) {
-    if (!p.start || !p.end) return ElMessage.warning('请补全每节的开始与结束时间')
+    if (!p.start || !p.end) return ElMessage.warning(uiText("请补全每节的开始与结束时间"))
   }
   const periods = configDraft.value.map((p, i) => ({ n: i + 1, start: p.start, end: p.end }))
   try {
     const res = await timetableApi.saveConfig({ periods })
     if (res.code === 200) {
-      ElMessage.success('节次设置已保存')
+      ElMessage.success(uiText("节次设置已保存"))
       const overflow = entries.value.filter(e => e.end_period > res.data.total).length
       if (overflow > 0) {
-        ElMessage.warning(`${overflow} 门课程超出节次数，将被隐藏（数据仍保留）`)
+        ElMessage.warning(uiText("{0} 门课程超出节次数，将被隐藏（数据仍保留）", [overflow]))
       }
       configDialogVisible.value = false
       loadData()
     } else {
-      ElMessage.error(res.message || '保存失败')
+      ElMessage.error(res.message || uiText("保存失败"))
     }
   } catch (err) {
     console.log(err)

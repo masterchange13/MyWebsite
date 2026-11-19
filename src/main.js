@@ -6,8 +6,12 @@ import 'element-plus/dist/index.css';
 import { createPinia } from 'pinia';
 import piniaPersist from 'pinia-plugin-persistedstate'
 import request from '@/utils/request'
+import { t } from '@/i18n'
+import LanguageSwitcher from '@/Components/LanguageSwitcher.vue'
 
 const app = createApp(App);
+app.config.globalProperties.$t = t
+app.component('LanguageSwitcher', LanguageSwitcher)
 
 const pinia = createPinia();
 pinia.use(piniaPersist);

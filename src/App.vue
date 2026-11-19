@@ -8,19 +8,42 @@
         :style="getPetalStyle(i)"
       ></span>
     </div>
-    <RouterView></RouterView>
+    <el-config-provider :locale="componentLocale"><RouterView /></el-config-provider>
   </div>
 </template>
 
 <script setup>
-import { computed, watch, onMounted } from 'vue'
+import { computed, watch, onMounted, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { builtinForPath } from '@/utils/pluginAccess'
 import { useWebsiteSettingsStore } from '@/stores/websiteSettingsStore'
+import { useUserStore } from '@/stores/userStore'
+import { useLanguageStore } from '@/stores/languageStore'
+import { usePluginStore } from '@/stores/pluginStore'
+import { locale } from '@/i18n'
+import zhCn from 'element-plus/es/locale/lang/zh-cn'
+import en from 'element-plus/es/locale/lang/en'
 
 const websiteSettings = useWebsiteSettingsStore()
+const languageStore = useLanguageStore()
+const pluginStore = usePluginStore()
+const userStore = useUserStore()
+const router = useRouter()
+const route = useRoute()
+const componentLocale = computed(() => locale.value === 'en' ? en : zhCn)
+watch(() => userStore.user.name, () => languageStore.load(), { immediate: true })
+watch(() => userStore.user.name, username => { pluginStore.reset(username); if (username) pluginStore.refresh().catch(() => {}) }, { immediate: true })
 
 onMounted(async () => {
+  window.addEventListener('focus', syncPluginAccess)
   await websiteSettings.loadSettings()
 })
+onUnmounted(() => window.removeEventListener('focus', syncPluginAccess))
+async function syncPluginAccess() {
+  if (!userStore.user.name) return
+  try { await pluginStore.refresh() } catch { return }
+  if (builtinForPath(route.path) && !pluginStore.canOpen(route.path)) router.replace({ path: '/plugins', query: { required: builtinForPath(route.path) } })
+}
 
 const petals = Array.from({ length: 14 }, (_, i) => i + 1)
 
@@ -57,6 +80,7 @@ watch(
 </script>
 
 <style>
+.auth-language { position: fixed; top: 14px; right: 18px; z-index: 20; padding: 9px 12px; border-radius: 10px; background: var(--app-surface-strong); }
 html, body {
   height: 100%;
   margin: 0;

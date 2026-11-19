@@ -2,13 +2,13 @@
   <div class="timer-page">
     <el-card class="timer-card" shadow="hover">
       <div class="header">
-        <div class="title">定时器</div>
-        <div class="subtitle">设置倒计时，结束后播放《好一朵茉莉花》提醒</div>
+        <div class="title">{{ $t("定时器") }}</div>
+        <div class="subtitle">{{ $t("设置倒计时，结束后播放《好一朵茉莉花》提醒") }}</div>
       </div>
 
       <div class="timer-tools">
         <section class="timer-section">
-          <div class="section-title">定时器</div>
+          <div class="section-title">{{ $t("定时器") }}</div>
           <div class="display">
             <div class="time">{{ formattedRemaining }}</div>
             <el-progress :percentage="progressPercent" :stroke-width="10" />
@@ -17,47 +17,47 @@
           <div class="controls">
             <div class="time-inputs">
               <div class="field">
-                <div class="label">分钟</div>
+                <div class="label">{{ $t("分钟") }}</div>
                 <el-input-number v-model="durationMinutes" :min="0" :max="999" :disabled="isRunning" @keyup.enter="start" />
               </div>
               <div class="field">
-                <div class="label">秒</div>
+                <div class="label">{{ $t("秒") }}</div>
                 <el-input-number v-model="durationSecondsPart" :min="0" :max="59" :disabled="isRunning" @keyup.enter="start" />
               </div>
             </div>
 
             <div class="buttons">
               <el-button type="primary" :disabled="remainingSeconds <= 0 && totalSeconds <= 0" @click="start">
-                {{ isRunning ? '继续' : '开始' }}
+                {{ isRunning ? $t("继续") : $t("开始") }}
               </el-button>
-              <el-button :disabled="!isRunning" @click="pause">暂停</el-button>
-              <el-button @click="reset">重置</el-button>
-              <el-button @click="previewSound">试听</el-button>
-              <el-button type="danger" :disabled="!isAlarmPlaying" @click="stopAlarm">停止提醒</el-button>
+              <el-button :disabled="!isRunning" @click="pause">{{ $t("暂停") }}</el-button>
+              <el-button @click="reset">{{ $t("重置") }}</el-button>
+              <el-button @click="previewSound">{{ $t("试听") }}</el-button>
+              <el-button type="danger" :disabled="!isAlarmPlaying" @click="stopAlarm">{{ $t("停止提醒") }}</el-button>
             </div>
 
             <div class="source">
-              <div class="label">提醒音频链接</div>
-              <el-input v-model="alarmUrl" placeholder="粘贴音频链接（支持 mp3/ogg/opus）" @keyup.enter="previewSound" />
+              <div class="label">{{ $t("提醒音频链接") }}</div>
+              <el-input v-model="alarmUrl" :placeholder="$t(&quot;粘贴音频链接（支持 mp3/ogg/opus）&quot;)" @keyup.enter="previewSound" />
             </div>
 
             <div class="volume">
-              <div class="label">音量</div>
+              <div class="label">{{ $t("音量") }}</div>
               <el-slider v-model="soundVolume" :min="0" :max="100" />
             </div>
           </div>
         </section>
 
         <section class="timer-section">
-          <div class="section-title">计时器</div>
+          <div class="section-title">{{ $t("Stopwatch") }}</div>
           <div class="display stopwatch-display">
             <div class="time">{{ formattedStopwatch }}</div>
-            <div class="status">{{ stopwatchRunning ? '计时中' : (stopwatchElapsedSeconds > 0 ? '已暂停' : '未开始') }}</div>
+            <div class="status">{{ stopwatchRunning ? $t("计时中") : (stopwatchElapsedSeconds > 0 ? $t("已暂停") : $t("未开始")) }}</div>
           </div>
           <div class="buttons stopwatch-buttons">
-            <el-button type="primary" :disabled="stopwatchRunning" @click="startStopwatch">开始</el-button>
-            <el-button :disabled="!stopwatchRunning" @click="pauseStopwatch">暂停</el-button>
-            <el-button @click="resetStopwatch">重置</el-button>
+            <el-button type="primary" :disabled="stopwatchRunning" @click="startStopwatch">{{ $t("开始") }}</el-button>
+            <el-button :disabled="!stopwatchRunning" @click="pauseStopwatch">{{ $t("暂停") }}</el-button>
+            <el-button @click="resetStopwatch">{{ $t("重置") }}</el-button>
           </div>
         </section>
       </div>

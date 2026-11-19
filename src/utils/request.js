@@ -98,6 +98,8 @@
 // for django
 import axios from 'axios'
 import { ElMessage, ElLoading } from 'element-plus'
+import { getErrorMessage } from './requestError'
+import { translateServerMessage } from '@/i18n'
 
 let loadingInstance
 let loadingCount = 0
@@ -200,33 +202,24 @@ function closeLoading(config) {
 request.interceptors.response.use(
   response => {
     closeLoading(response.config)
+    if (response.data && typeof response.data === 'object') {
+      for (const key of ['message', 'msg']) {
+        if (typeof response.data[key] !== 'string') continue
+        response.data[key] = translateServerMessage(response.data[key])
+      }
+    }
     return response.data
   },
   error => {
     closeLoading(error.config)
-    if (error?.config?.silentError) {
+    if (error.response?.data && typeof error.response.data === 'object') {
+      for (const key of ['message', 'msg']) error.response.data[key] = translateServerMessage(error.response.data[key])
+    }
+    error.message = getErrorMessage(error)
+    if (error?.config?.silentError || error?.code === 'ERR_CANCELED') {
       return Promise.reject(error)
     }
-    const status = error.response?.status
-
-    switch (status) {
-      case 401:
-        showError('未登录或登录已过期')
-        // window.location.href = '/login'
-        break
-      case 403:
-        showError(error.response?.data?.message || '权限不足')
-        break
-      case 404:
-        showError('请求资源不存在')
-        break
-      case 500:
-        showError('服务器内部错误')
-        break
-      default:
-        showError(error.message)
-    }
-
+    showError(error.message)
     return Promise.reject(error)
   }
 )

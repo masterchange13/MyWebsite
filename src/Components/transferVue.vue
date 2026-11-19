@@ -4,19 +4,19 @@
     <!-- 普通文件上传 -->
     <el-card class="card" shadow="hover">
       <template #header>
-        <div class="card-header">📁 文件上传</div>
+        <div class="card-header">{{ $t("📁 文件上传") }}</div>
       </template>
 
       <div class="upload-box">
         <input type="file" ref="fileInput" class="file-input" />
-        <el-button type="primary" @click="uploadFile">上传文件</el-button>
+        <el-button type="primary" @click="uploadFile">{{ $t("上传文件") }}</el-button>
       </div>
 
       <el-alert v-if="message" :title="message" type="success" show-icon class="msg" />
 
       <div class="history">
-        <div class="history-title">已上传文件</div>
-        <div v-if="!files.length" class="history-empty">暂无文件</div>
+        <div class="history-title">{{ $t("已上传文件") }}</div>
+        <div v-if="!files.length" class="history-empty">{{ $t("暂无文件") }}</div>
         <div v-else class="history-list">
           <div v-for="f in files" :key="f.name" class="history-item file-item">
             <div class="history-main">
@@ -24,9 +24,9 @@
               <div class="history-meta">{{ f.sizeText }} · {{ f.timeText }}</div>
             </div>
             <div class="history-actions">
-              <el-button type="primary" link @click="previewFile(f)">预览</el-button>
-              <el-button type="primary" link @click="openFile(f)">打开</el-button>
-              <el-button type="primary" link @click="downloadFile(f)">下载</el-button>
+              <el-button type="primary" link @click="previewFile(f)">{{ $t("预览") }}</el-button>
+              <el-button type="primary" link @click="openFile(f)">{{ $t("打开") }}</el-button>
+              <el-button type="primary" link @click="downloadFile(f)">{{ $t("下载") }}</el-button>
             </div>
           </div>
         </div>
@@ -36,41 +36,39 @@
     <!-- 音乐上传 -->
     <el-card class="card music-card" shadow="hover">
       <template #header>
-        <div class="card-header">🎵 上传音乐</div>
+        <div class="card-header">{{ $t("🎵 上传音乐") }}</div>
       </template>
 
       <div class="music-form">
-        <el-input v-model="musicForm.title" placeholder="歌曲名" />
-        <el-input v-model="musicForm.artist" placeholder="歌手" />
+        <el-input v-model="musicForm.title" :placeholder="$t(&quot;歌曲名&quot;)" />
+        <el-input v-model="musicForm.artist" :placeholder="$t(&quot;歌手&quot;)" />
 
         <div class="file-row">
-          <label>封面：</label>
+          <label>{{ $t("封面：") }}</label>
           <input type="file" @change="handleCover" accept="image/*" />
         </div>
 
         <div class="file-row">
-          <label>音乐文件：</label>
+          <label>{{ $t("音乐文件：") }}</label>
           <input type="file" @change="handleAudio" accept=".mp3" />
         </div>
 
-        <el-button type="success" size="large" @click="uploadMusic" class="music-btn">
-          🎧 上传音乐
-        </el-button>
+        <el-button type="success" size="large" @click="uploadMusic" class="music-btn"> {{ $t("🎧 上传音乐") }} </el-button>
       </div>
 
       <div class="history">
-        <div class="history-title">已上传音乐</div>
-        <div v-if="!musics.length" class="history-empty">暂无音乐</div>
+        <div class="history-title">{{ $t("已上传音乐") }}</div>
+        <div v-if="!musics.length" class="history-empty">{{ $t("暂无音乐") }}</div>
         <div v-else class="history-list">
           <div v-for="m in musics" :key="m.id" class="history-item music-item">
             <div class="music-thumb" :style="{ backgroundImage: m.coverUrl ? `url(${m.coverUrl})` : '' }"></div>
             <div class="history-main">
-              <div class="history-name">{{ m.title || m.name || '未命名' }}</div>
+              <div class="history-name">{{ m.title || m.name || $t("未命名") }}</div>
               <div class="history-meta">{{ [m.artist, m.album_title].filter(Boolean).join(' · ') }}</div>
             </div>
             <div class="history-actions">
-              <el-button type="primary" link @click="previewMusic(m)">预览</el-button>
-              <el-button type="primary" link @click="openMusic(m)">打开</el-button>
+              <el-button type="primary" link @click="previewMusic(m)">{{ $t("预览") }}</el-button>
+              <el-button type="primary" link @click="openMusic(m)">{{ $t("打开") }}</el-button>
             </div>
           </div>
         </div>
@@ -88,8 +86,8 @@
         <iframe v-else :key="previewUrl" :src="previewUrl" class="preview-iframe"></iframe>
       </div>
       <template #footer>
-        <el-button @click="showPreview = false">关闭</el-button>
-        <el-button type="primary" @click="openPreviewInNewTab">新窗口打开</el-button>
+        <el-button @click="showPreview = false">{{ $t("关闭") }}</el-button>
+        <el-button type="primary" @click="openPreviewInNewTab">{{ $t("新窗口打开") }}</el-button>
       </template>
     </el-dialog>
 
@@ -97,6 +95,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, computed, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { musicApi } from "@/api/musicApi";
@@ -189,7 +189,7 @@ const getPreviewType = (filename) => {
 
 const previewFile = async (row) => {
   if (!row?.url) return
-  previewTitle.value = row.name || '预览'
+  previewTitle.value = row.name || uiText("预览")
   previewUrl.value = row.url
   previewType.value = getPreviewType(row.name)
   previewCoverUrl.value = ''
@@ -201,10 +201,10 @@ const previewFile = async (row) => {
       if (resp.ok) {
         previewTextContent.value = await resp.text()
       } else {
-        previewTextContent.value = '无法加载文件内容'
+        previewTextContent.value = uiText("无法加载文件内容")
       }
     } catch {
-      previewTextContent.value = '加载失败，请重试'
+      previewTextContent.value = uiText("加载失败，请重试")
     }
   }
 
@@ -240,7 +240,7 @@ const getMusics = async () => {
 const previewMusic = (m) => {
   const url = m?.audioUrl
   if (!url) return
-  previewTitle.value = m?.title || '预览'
+  previewTitle.value = m?.title || uiText("预览")
   previewUrl.value = url
   previewType.value = 'audio'
   previewCoverUrl.value = m?.coverUrl || ''
@@ -262,21 +262,21 @@ const uploadFile = async () => {
   const file = fileInput.value.files[0]; // 直接获取文件
 
   if (!file) {
-    message.value = "请选择文件";
+    message.value = uiText("请选择文件");
     return;
   }
 
-  message.value = "上传中...";
+  message.value = uiText("上传中...");
   const formData = new FormData();
   formData.append("file", file);
 
   try {
     const response = await request.post('/file/upload/', formData);
-    message.value = response.message || "上传成功！";
-    ElMessage.success(response.message || "上传成功！");
+    message.value = response.message || uiText("上传成功！");
+    ElMessage.success(response.message || uiText("上传成功！"));
     await getFiles()
   } catch (error) {
-    const errorMessage = error.response?.data?.error || "上传失败";
+    const errorMessage = error.response?.data?.error || uiText("上传失败");
     console.error(errorMessage);
     message.value = errorMessage;
   }
@@ -311,7 +311,7 @@ const uploadMusic = async () => {
     ElMessage.success(res.message);
     await getMusics()
   } catch (err) {
-    ElMessage.error("上传失败");
+    ElMessage.error(uiText("上传失败"));
   }
 };
 

@@ -4,21 +4,21 @@
     <div class="top-bar">
       <div class="top-bar-left">
         <span class="top-bar-icon">📝</span>
-        <h1 class="top-bar-title">Blog</h1>
-        <span class="top-bar-count" v-if="files">{{ displayedFiles.length }} 篇</span>
+        <h1 class="top-bar-title">{{ $t("Blog") }}</h1>
+        <span class="top-bar-count" v-if="files">{{ displayedFiles.length }} {{ $t("篇") }}</span>
       </div>
       <div class="top-bar-right">
         <div class="search-wrap">
           <el-icon class="search-icon"><Search /></el-icon>
           <el-input
             v-model="query"
-            placeholder="搜索文章..."
+            :placeholder="$t(&quot;搜索文章...&quot;)"
             clearable
             class="search-input"
             :input-style="{ color: '#d4f7ff' }"
           />
         </div>
-        <el-select v-model="authorFilter" placeholder="作者" clearable class="author-select" size="small">
+        <el-select v-model="authorFilter" :placeholder="$t(&quot;作者&quot;)" clearable class="author-select" size="small">
           <el-option v-for="a in authors" :key="a" :label="a" :value="a" />
         </el-select>
       </div>
@@ -39,7 +39,7 @@
               <img :src="getCover(file)" :alt="getTitle(file)" loading="lazy" />
               <div class="cover-overlay"></div>
               <span class="visibility-badge" :class="file.is_public ? 'public' : 'private'">
-                {{ file.is_public ? '🌐 公开' : '🔒 私密' }}
+                {{ file.is_public ? $t("🌐 公开") : $t("🔒 私密") }}
               </span>
             </div>
             <div class="card-body">
@@ -54,9 +54,7 @@
               <p class="card-excerpt">{{ getExcerpt(file.content) }}</p>
             </div>
             <div class="card-footer">
-              <span class="read-more">
-                阅读全文
-                <el-icon><ArrowRight /></el-icon>
+              <span class="read-more"> {{ $t("阅读全文") }} <el-icon><ArrowRight /></el-icon>
               </span>
             </div>
           </article>
@@ -65,15 +63,15 @@
         <!-- Empty State -->
         <div class="empty-state" v-else-if="files">
           <div class="empty-icon">📭</div>
-          <h3>暂无文章</h3>
-          <p v-if="query || authorFilter">没有找到匹配的文章，试试调整搜索条件</p>
-          <p v-else>还没有人发布文章，去 Document 页面创建第一篇吧</p>
+          <h3>{{ $t("暂无文章") }}</h3>
+          <p v-if="query || authorFilter">{{ $t("没有找到匹配的文章，试试调整搜索条件") }}</p>
+          <p v-else>{{ $t("还没有人发布文章，去 Document 页面创建第一篇吧") }}</p>
         </div>
 
         <!-- Loading State -->
         <div class="empty-state" v-else>
           <div class="empty-icon">⏳</div>
-          <h3>加载中...</h3>
+          <h3>{{ $t("加载中...") }}</h3>
         </div>
       </el-scrollbar>
     </div>
@@ -81,6 +79,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
     import { ref, onMounted, computed } from 'vue'
     import {useRouter} from 'vue-router'
     import { documentApi } from '@/api/documentApi';
@@ -148,7 +148,7 @@
     }
     const getTitle = (file) => {
       const directTitle = String(file?.title || '').trim()
-      if (!directTitle) return '未命名文章'
+      if (!directTitle) return uiText("未命名文章")
       return directTitle.length > 36 ? directTitle.slice(0, 36) + '…' : directTitle
     }
     const getExcerpt = (html) => {

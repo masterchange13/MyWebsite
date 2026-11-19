@@ -3,13 +3,13 @@
     <div class="doc-editor-shell">
       <div class="editor-header">
         <div class="header-left">
-          <div class="header-title">文档创作中心</div>
-          <div class="header-sub">沉浸式编辑体验，支持标题管理与一键发布</div>
+          <div class="header-title">{{ $t("文档创作中心") }}</div>
+          <div class="header-sub">{{ $t("沉浸式编辑体验，支持标题管理与一键发布") }}</div>
         </div>
         <div class="header-right">
-          <div class="meta">作者：{{ author || '未登录' }}</div>
-          <div class="meta">字数：{{ wordCount }}</div>
-          <div class="meta">预计阅读：{{ readingMinutes }} 分钟</div>
+          <div class="meta">{{ $t("作者：") }}{{ author || $t("未登录") }}</div>
+          <div class="meta">{{ $t("字数：") }}{{ wordCount }}</div>
+          <div class="meta">{{ $t("预计阅读：") }}{{ readingMinutes }} {{ $t("分钟") }}</div>
         </div>
       </div>
 
@@ -17,64 +17,55 @@
         <div class="title-input-wrap">
           <el-input
             v-model="docTitle"
-            placeholder="请输入文章标题（必填）"
+            :placeholder="$t(&quot;请输入文章标题（必填）&quot;)"
             maxlength="80"
             show-word-limit
             class="title-input"
           />
-          <div class="title-tip">标题长度：{{ titleLength }}/80</div>
+          <div class="title-tip">{{ $t("标题长度：") }}{{ titleLength }}/80</div>
         </div>
         <div class="action-right">
           <div class="privacy-control">
-            <div class="privacy-label">公开给别人看</div>
+            <div class="privacy-label">{{ $t("公开给别人看") }}</div>
             <el-switch v-model="isPublic" />
           </div>
-          <el-button @click="clearContent">清空内容</el-button>
-          <el-button type="primary" :loading="publishing" @click="publish">发布</el-button>
+          <el-button @click="clearContent">{{ $t("清空内容") }}</el-button>
+          <el-button type="primary" :loading="publishing" @click="publish">{{ $t("发布") }}</el-button>
         </div>
       </div>
 
       <div class="quick-overview">
         <div class="ov-card">
-          <div class="ov-label">发布状态</div>
-          <div class="ov-value">{{ publishing ? '发布中...' : '待发布' }}</div>
+          <div class="ov-label">{{ $t("发布状态") }}</div>
+          <div class="ov-value">{{ publishing ? $t("发布中...") : $t("待发布") }}</div>
         </div>
         <div class="ov-card">
-          <div class="ov-label">标题完整度</div>
-          <div class="ov-value">{{ titleLength >= 6 ? '良好' : '建议补充' }}</div>
+          <div class="ov-label">{{ $t("标题完整度") }}</div>
+          <div class="ov-value">{{ titleLength >= 6 ? $t("良好") : $t("建议补充") }}</div>
         </div>
         <div class="ov-card">
-          <div class="ov-label">内容完整度</div>
-          <div class="ov-value">{{ wordCount >= 120 ? '良好' : '可再丰富' }}</div>
+          <div class="ov-label">{{ $t("内容完整度") }}</div>
+          <div class="ov-value">{{ wordCount >= 120 ? $t("良好") : $t("可再丰富") }}</div>
         </div>
       </div>
 
       <div class="editor-container">
         <div class="editor-canvas">
-          <Toolbar
-            class="editor-toolbar"
-            :editor="editorRef"
-            :defaultConfig="toolbarConfig"
-            :mode="mode"
-          />
-          <Editor
-            class="editor-body"
-            v-model="valueHtml"
-            :defaultConfig="editorConfig"
-            :mode="mode"
-            @onCreated="handleCreated"
-          />
+          <LocalizedRichEditor :key="locale" v-model="valueHtml" :toolbar-config="toolbarConfig" :editor-config="editorConfig" :mode="mode" @created="handleCreated" />
         </div>
-        <div class="editor-footnote">提示：支持 Ctrl/Cmd + C/V 粘贴内容，发布前请确认标题与正文一致。</div>
+        <div class="editor-footnote">{{ $t("提示：支持 Ctrl/Cmd + C/V 粘贴内容，发布前请确认标题与正文一致。") }}</div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import '@wangeditor/editor/dist/css/style.css'
-import { onBeforeUnmount, ref, shallowRef, onMounted, computed } from 'vue'
-import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import { ref, shallowRef, onMounted, computed } from 'vue'
+import LocalizedRichEditor from './LocalizedRichEditor.vue'
+import { locale } from '@/i18n'
 import { request } from '@/utils/request'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/userStore'
@@ -102,7 +93,7 @@ onMounted(() => {
 
 // 配置
 const toolbarConfig = {}
-const editorConfig = { placeholder: '请输入内容...' }
+const editorConfig = { get placeholder() { return uiText("请输入内容...") } }
 const wordCount = computed(() => {
   const text = String(valueHtml.value || '')
     .replace(/<[^>]+>/g, ' ')
@@ -117,10 +108,7 @@ const readingMinutes = computed(() => {
 })
 
 // 组件销毁时销毁编辑器
-onBeforeUnmount(() => {
-  const editor = editorRef.value
-  if (editor) editor.destroy()
-})
+
 
 // 记录 editor 实例
 const handleCreated = (editor) => {
@@ -138,12 +126,12 @@ const publish = async () => {
   if (publishing.value) return
   const text = String(valueHtml.value || '').replace(/<[^>]+>/g, '').trim()
   if (!text) {
-    ElMessage.warning('内容为空，无法发布')
+    ElMessage.warning(uiText("内容为空，无法发布"))
     return
   }
   const title = String(docTitle.value || '').trim()
   if (!title) {
-    ElMessage.warning('请先填写标题')
+    ElMessage.warning(uiText("请先填写标题"))
     return
   }
   try {
@@ -160,7 +148,7 @@ const publish = async () => {
       ElMessage.error(res.message)
     }
   } catch (error) {
-    ElMessage.error('发布失败，请稍后再试')
+    ElMessage.error(uiText("发布失败，请稍后再试"))
   } finally {
     publishing.value = false
   }
@@ -323,11 +311,11 @@ const publish = async () => {
   background: rgba(10, 15, 34, 0.78);
 }
 
-.editor-toolbar {
+:deep(.editor-toolbar) {
   border-bottom: 1px solid rgba(0, 255, 255, 0.18);
 }
 
-.editor-body {
+:deep(.editor-body) {
   flex: 1;
   overflow-y: auto;
 }

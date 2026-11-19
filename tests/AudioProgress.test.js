@@ -3,11 +3,12 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { compileScript, parse } from '@vue/compiler-sfc'
 import { computed, ref } from 'vue'
+import { t } from '../src/i18n/index.js'
 
 const filename = new URL('../src/Components/music/AudioProgress.vue', import.meta.url)
 const { descriptor } = parse(fs.readFileSync(filename, 'utf8'))
 const compiled = compileScript(descriptor, { id: 'audio-progress-test', genDefaultAs: 'component' })
-const component = new Function('computed', 'ref', `${compiled.content.replace(/^import .*$/gm, '')}\nreturn component`)(computed, ref)
+const component = new Function('computed', 'ref', 'uiText', `${compiled.content.replace(/^import .*$/gm, '')}\nreturn component`)(computed, ref, t)
 
 function mount(props) {
   const events = []

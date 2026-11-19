@@ -1,34 +1,35 @@
 <template>
   <div class="login-page">
+    <div class="auth-language"><LanguageSwitcher /></div>
     <div class="login-container">
       <div class="left-panel">
-        <div class="site-tag">{{ websiteSettings.siteTitle }}</div>
-        <div class="brand">{{ websiteSettings.loginTitle }}</div>
-        <div class="slogan">{{ websiteSettings.loginSlogan }}</div>
+        <div class="site-tag">{{ $t(websiteSettings.siteTitle) }}</div>
+        <div class="brand">{{ $t(websiteSettings.loginTitle) }}</div>
+        <div class="slogan">{{ $t(websiteSettings.loginSlogan) }}</div>
         <div class="benefits">
           <el-row :gutter="12">
             <el-col :span="12">
               <el-card shadow="never" class="benefit">
-                <div class="b-title">快捷导航</div>
-                <div class="b-sub">常用站点一键直达</div>
+                <div class="b-title">{{ $t("快捷导航") }}</div>
+                <div class="b-sub">{{ $t("常用站点一键直达") }}</div>
               </el-card>
             </el-col>
             <el-col :span="12">
               <el-card shadow="never" class="benefit">
-                <div class="b-title">音乐后台</div>
-                <div class="b-sub">切页仍可播放</div>
+                <div class="b-title">{{ $t("音乐后台") }}</div>
+                <div class="b-sub">{{ $t("切页仍可播放") }}</div>
               </el-card>
             </el-col>
             <el-col :span="12">
               <el-card shadow="never" class="benefit">
-                <div class="b-title">视频卡片</div>
-                <div class="b-sub">更清晰的列表视图</div>
+                <div class="b-title">{{ $t("视频卡片") }}</div>
+                <div class="b-sub">{{ $t("更清晰的列表视图") }}</div>
               </el-card>
             </el-col>
             <el-col :span="12">
               <el-card shadow="never" class="benefit">
-                <div class="b-title">文档管理</div>
-                <div class="b-sub">内容发布与检索</div>
+                <div class="b-title">{{ $t("文档管理") }}</div>
+                <div class="b-sub">{{ $t("内容发布与检索") }}</div>
               </el-card>
             </el-col>
           </el-row>
@@ -49,14 +50,14 @@
             </div>
           </div>
         </div>
-        <div class="panel-title">账号登录</div>
+        <div class="panel-title">{{ $t("账号登录") }}</div>
         <el-form :model="form" :rules="rules" ref="formRef" label-width="96px" class="login-form">
           <el-row :gutter="12">
             <el-col :span="24">
-              <el-form-item label="用户名" prop="username">
+              <el-form-item :label="$t(&quot;用户名&quot;)" prop="username">
                 <el-input 
                   v-model="form.username" 
-                  placeholder="请输入用户名" 
+                  :placeholder="$t(&quot;请输入用户名&quot;)"
                   @keyup.enter="submitLogin" 
                   @focus="isUsernameFocused = true"
                   @blur="isUsernameFocused = false"
@@ -64,11 +65,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="密码" prop="password">
+              <el-form-item :label="$t(&quot;密码&quot;)" prop="password">
                 <el-input 
                   v-model="form.password" 
                   type="password" 
-                  placeholder="请输入密码" 
+                  :placeholder="$t(&quot;请输入密码&quot;)"
                   show-password 
                   @keyup.enter="submitLogin"
                   @focus="isPasswordFocused = true"
@@ -78,37 +79,37 @@
             </el-col>
             <el-col :span="24">
               <div class="strength">
-                <div class="s-text">{{ strengthText }}</div>
+                <div class="s-text">{{ $t(strengthText) }}</div>
                 <el-progress :percentage="strengthPercent" :status="strengthStatus" :stroke-width="8" />
               </div>
             </el-col>
             <el-col :span="12">
               <el-form-item>
-                <el-checkbox v-model="form.remember">记住用户名</el-checkbox>
+                <el-checkbox v-model="form.remember">{{ $t("记住用户名") }}</el-checkbox>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <div class="links">
-                <el-button link type="primary" @click="toRegister">去注册</el-button>
+                <el-button link type="primary" @click="toRegister">{{ $t("去注册") }}</el-button>
               </div>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="地区">
-                <el-select v-model="form.region" placeholder="可选">
-                  <el-option label="中国大陆" value="cn" />
-                  <el-option label="中国香港" value="hk" />
-                  <el-option label="其他" value="other" />
+              <el-form-item :label="$t(&quot;地区&quot;)">
+                <el-select v-model="form.region" :placeholder="$t(&quot;可选&quot;)">
+                  <el-option :label="$t(&quot;中国大陆&quot;)" value="cn" />
+                  <el-option :label="$t(&quot;中国香港&quot;)" value="hk" />
+                  <el-option :label="$t(&quot;其他&quot;)" value="other" />
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="备注">
-                <el-input v-model="form.remark" type="textarea" :rows="2" placeholder="可选" />
+              <el-form-item :label="$t(&quot;备注&quot;)">
+                <el-input v-model="form.remark" type="textarea" :rows="2" :placeholder="$t(&quot;可选&quot;)" />
               </el-form-item>
             </el-col>
             <el-col :span="24">
               <div class="actions">
-                <el-button type="primary" :loading="loading" @click="submitLogin">登录</el-button>
+                <el-button type="primary" :loading="loading" @click="submitLogin">{{ $t("登录") }}</el-button>
               </div>
             </el-col>
           </el-row>
@@ -119,11 +120,16 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import { useWebsiteSettingsStore } from '@/stores/websiteSettingsStore'
+import { useLanguageStore } from '@/stores/languageStore'
+import { usePluginStore } from '@/stores/pluginStore'
 import { userApi } from '@/api/userApi'
+import { getErrorMessage } from '@/utils/requestError'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -176,8 +182,8 @@ const form = ref({
 })
 
 const rules = {
-  username: [{ required: true, message: '请输入用户名', trigger: ['blur','change'] }],
-  password: [{ required: true, message: '请输入密码', trigger: ['blur','change'] }]
+  username: [{ required: true, get message() { return uiText("请输入用户名") }, trigger: ['blur','change'] }],
+  password: [{ required: true, get message() { return uiText("请输入密码") }, trigger: ['blur','change'] }]
 }
 
 const strengthScore = computed(() => {
@@ -193,38 +199,42 @@ const strengthScore = computed(() => {
 const strengthPercent = computed(() => strengthScore.value)
 const strengthText = computed(() => {
   const p = strengthScore.value
-  if (p < 40) return '密码强度：弱'
-  if (p < 70) return '密码强度：中'
-  return '密码强度：强'
+  if (p < 40) return uiText("密码强度：弱")
+  if (p < 70) return uiText("密码强度：中")
+  return uiText("密码强度：强")
 })
 const strengthStatus = computed(() => {
   const p = strengthScore.value
   if (p < 40) return 'exception'
   if (p < 70) return 'warning'
-  return 'success'
+  return "success"
 })
 
 const submitLogin = () => {
+  if (loading.value) return
   formRef.value.validate(async (valid) => {
     if (!valid) return
     loading.value = true
     userApi.login({ username: form.value.username, password: form.value.password })
-      .then((res) => {
+      .then(async (res) => {
         if (res?.success ?? res?.code === 200) {
           userStore.setUsername(form.value.username)
+          await useLanguageStore().load()
+          usePluginStore().reset(form.value.username)
+          await usePluginStore().refresh().catch(() => {})
           if (form.value.remember) {
             try { localStorage.setItem('remember_username', form.value.username) } catch {}
           } else {
             try { localStorage.removeItem('remember_username') } catch {}
           }
           router.push('/navigator')
-          ElMessage.success('登录成功')
+          ElMessage.success(uiText("登录成功"))
         } else {
-          ElMessage.error(res.msg || '登录失败')
+          ElMessage.error(getErrorMessage({ response: { data: res }, config: { url: '/users/login/' } }, uiText("登录未成功，请检查填写的信息。")))
         }
       })
       .catch((err) => {
-        ElMessage.error(err.message || '请求失败')
+        ElMessage.error(getErrorMessage(err))
       })
       .finally(() => {
         loading.value = false

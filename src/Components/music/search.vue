@@ -1,7 +1,7 @@
 <template>
     <div class="song-search-list">
         <div class="search-box">
-            <el-input v-model="keyWords" @keyup.enter="SearchSongs" class="search-input" placeholder="请输入"
+            <el-input v-model="keyWords" @keyup.enter="SearchSongs" class="search-input" :placeholder="$t(&quot;请输入&quot;)"
                 :suffix-icon="Search" />
         </div>
         <div class="list-box" @scroll="ScrollPage($event)">
@@ -20,6 +20,8 @@
     </div>
 </template>
 <script>
+import { t as uiText } from '@/i18n'
+
 import { reactive, ref, computed, onMounted, toRefs } from "vue";
 import { Search } from "@element-plus/icons-vue";
 import requestApi from "../../api/search/index";
@@ -71,7 +73,7 @@ export default {
                             name: item.name,
                             cover: "",
                             time: TimeToString(item.duration / 1000),
-                            artistsName: item.artists[0]?.name || '未知歌手',
+                            artistsName: item.artists[0]?.name || uiText("未知歌手"),
                             albumTitle: "",
                             id: item.id,
                             url: '',
@@ -89,7 +91,7 @@ export default {
                 }
             })
             .catch((error) => {
-                console.error("搜索失败:", error)
+                console.error(uiText("搜索失败:"), error)
                 state.searchList = []
             });
         };

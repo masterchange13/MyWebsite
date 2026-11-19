@@ -1,4 +1,6 @@
 import  { createRouter, createWebHashHistory} from 'vue-router'
+import { usePluginStore } from '@/stores/pluginStore'
+import { builtinForPath } from '@/utils/pluginAccess'
 
 const routes = [
     {
@@ -16,6 +18,24 @@ const routes = [
         name: 'Dashboard',
         component: () => import('@/Components/dashboardVue.vue'),
         children:[
+            { path: '/plugins', name: 'plugins', component: () => import('@/Components/pluginsVue.vue') },
+            {
+                path: '/calligraphy',
+                name: 'calligraphy',
+                component: () => import('@/Components/arts/CalligraphyQuiz.vue'),
+            },
+            {
+                path: '/calligraphy/practice',
+                name: 'calligraphyPractice',
+                component: () => import('@/Components/arts/LearningStudio.vue'),
+                props: { mode: 'calligraphy' }
+            },
+            {
+                path: '/sealCarving',
+                name: 'sealCarving',
+                component: () => import('@/Components/arts/LearningStudio.vue'),
+                props: { mode: 'sealCarving' }
+            },
             {
                 path: '/terminal',
                 name: 'terminal',
@@ -150,4 +170,11 @@ const router = createRouter({
     routes
 })
 
+router.beforeEach(async to => {
+    const target = builtinForPath(to.path)
+    if (!target) return true
+    const plugins = usePluginStore()
+    try { await plugins.refresh() } catch { return { path: '/plugins', query: { required: target, error: 'access' } } }
+    return plugins.canOpen(to.path) ? true : { path: '/plugins', query: { required: target } }
+})
 export default router;

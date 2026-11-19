@@ -1,12 +1,14 @@
 <template>
   <div ref="wrapper" class="pdf-reader">
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-else-if="loading" role="status">正在加载 PDF…</p>
-    <canvas ref="canvas" :aria-label="`PDF 第 ${page} 页`" role="img"></canvas>
+    <p v-if="error" role="alert">{{ $t(error) }}</p>
+    <p v-else-if="loading" role="status">{{ $t("正在加载 PDF…") }}</p>
+    <canvas ref="canvas" :aria-label="$t(&quot;PDF 第 {0} 页&quot;, [page])" role="img"></canvas>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -49,7 +51,7 @@ async function render() {
     renderTask = task
     await task.promise
   } catch (exception) {
-    if (!disposed && current === generation && exception.name !== 'RenderingCancelledException') error.value = '当前 PDF 页面无法渲染，请尝试重新打开或下载原文件。'
+    if (!disposed && current === generation && exception.name !== 'RenderingCancelledException') error.value = uiText("当前 PDF 页面无法渲染，请尝试重新打开或下载原文件。")
   } finally {
     if (!disposed && current === generation) loading.value = false
   }
@@ -79,7 +81,7 @@ onMounted(async () => {
     await render()
   } catch (exception) {
     if (!disposed && exception.name !== 'AbortError') {
-      error.value = 'PDF 打开失败，请确认文件有效且未加密，或下载原文件查看。'
+      error.value = uiText("PDF 打开失败，请确认文件有效且未加密，或下载原文件查看。")
       loading.value = false
     }
   }

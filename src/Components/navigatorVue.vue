@@ -1,37 +1,37 @@
 <template>
   <div class="navigator">
-    <el-drawer v-model="showAddIcon" title="添加导航" size="640px" class="add-drawer">
+    <el-drawer v-model="showAddIcon" :title="$t(&quot;添加导航&quot;)" size="640px" class="add-drawer">
       <addIconVue v-if="showAddIcon" @added="onAdded" />
     </el-drawer>
 
-    <el-dialog v-model="showEdit" title="编辑导航" width="520px">
+    <el-dialog v-model="showEdit" :title="$t(&quot;编辑导航&quot;)" width="520px">
       <el-form :model="editForm" label-width="100px">
-        <el-form-item label="Name" prop="name">
-          <el-input v-model="editForm.name" placeholder="如：GitHub" />
+        <el-form-item :label="$t(&quot;Name&quot;)" prop="name">
+          <el-input v-model="editForm.name" :placeholder="$t(&quot;如：GitHub&quot;)" />
         </el-form-item>
-        <el-form-item label="URL" prop="url">
-          <el-input v-model="editForm.url" placeholder="如：https://github.com" />
+        <el-form-item :label="$t(&quot;URL&quot;)" prop="url">
+          <el-input v-model="editForm.url" :placeholder="$t(&quot;如：https://github.com&quot;)" />
         </el-form-item>
-        <el-form-item label="Image" prop="img">
-          <el-input v-model="editForm.img" placeholder="图片链接，可留空使用站点图标" />
+        <el-form-item :label="$t(&quot;Image&quot;)" prop="img">
+          <el-input v-model="editForm.img" :placeholder="$t(&quot;图片链接，可留空使用站点图标&quot;)" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="showEdit = false">取消</el-button>
-        <el-button type="primary" @click="saveEdit">保存</el-button>
+        <el-button @click="showEdit = false">{{ $t("取消") }}</el-button>
+        <el-button type="primary" @click="saveEdit">{{ $t("保存") }}</el-button>
       </template>
     </el-dialog>
 
     <div class="header">
-      <h2 class="title">我的导航</h2>
-      <p class="subtitle">常用网站快捷入口</p>
+      <h2 class="title">{{ $t("我的导航") }}</h2>
+      <p class="subtitle">{{ $t("常用网站快捷入口") }}</p>
     </div>
 
     <div class="order-toolbar">
-      <span class="toolbar-label">拖拽模式</span>
+      <span class="toolbar-label">{{ $t("拖拽模式") }}</span>
       <el-radio-group v-model="dragMode" size="small">
-        <el-radio-button label="insert">插入</el-radio-button>
-        <el-radio-button label="swap">交换</el-radio-button>
+        <el-radio-button :label="$t(&quot;insert&quot;)">{{ $t("插入") }}</el-radio-button>
+        <el-radio-button :label="$t(&quot;swap&quot;)">{{ $t("交换") }}</el-radio-button>
       </el-radio-group>
     </div>
 
@@ -49,8 +49,8 @@
           @dragend="onDragEnd"
         >
           <el-card shadow="hover" class="card" @click="openLink(icon.url)">
-            <button class="card-edit" title="编辑" @click.stop="openEdit(icon)">✎</button>
-            <button class="card-remove" title="删除" @click.stop="remove(icon)">×</button>
+            <button class="card-edit" :title="$t(&quot;编辑&quot;)" @click.stop="openEdit(icon)">✎</button>
+            <button class="card-remove" :title="$t(&quot;删除&quot;)" @click.stop="remove(icon)">×</button>
             <img :src="displayImg(icon)" class="card-img" />
             <div class="card-name">{{ icon.name }}</div>
           </el-card>
@@ -58,20 +58,22 @@
       </el-col>
     </el-row>
 
-    <div class="floating-add" @click="addIcon" title="添加导航">
-      <img :src="add" alt="添加" />
+    <div class="floating-add" @click="addIcon" :title="$t(&quot;添加导航&quot;)">
+      <img :src="add" :alt="$t(&quot;添加&quot;)" />
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { onMounted, ref } from 'vue';
 import addIconVue from './addIcon.vue';
 import { navigatorApi } from '@/api/navigatorApi'
 import { ElMessage } from 'element-plus'
 
 const icons = ref([])
-const dragMode = ref('insert')
+const dragMode = ref("insert")
 
 const openLink = (url) => {
   window.open(url, '_blank')
@@ -110,20 +112,20 @@ onMounted(() => {
 const onAdded = async () => {
   showAddIcon.value = false
   await getIcons()
-  ElMessage.success('已添加导航')
+  ElMessage.success(uiText("已添加导航"))
 }
 
 const remove = async (icon) => {
   try {
     const res = await navigatorApi.removeNavigator({ ...icon })
     if (res.code === 200) {
-      ElMessage.success('已删除')
+      ElMessage.success(uiText("已删除"))
       await getIcons()
     } else {
-      ElMessage.error(res.msg || '删除失败')
+      ElMessage.error(res.msg || uiText("删除失败"))
     }
   } catch (e) {
-    ElMessage.error('删除失败')
+    ElMessage.error(uiText("删除失败"))
   }
 }
 
@@ -153,14 +155,14 @@ const saveEdit = async () => {
     }
     const res = await navigatorApi.updateNavigator(payload)
     if (res.code === 200) {
-      ElMessage.success('已保存')
+      ElMessage.success(uiText("已保存"))
       showEdit.value = false
       await getIcons()
     } else {
-      ElMessage.error(res.msg || '保存失败')
+      ElMessage.error(res.msg || uiText("保存失败"))
     }
   } catch (e) {
-    ElMessage.error('保存失败')
+    ElMessage.error(uiText("保存失败"))
   }
 }
 
@@ -216,13 +218,13 @@ const onDrop = (toIndex) => {
     const draggedItem = fromIcon
     icons.value.splice(fromIndex, 1, toIcon)
     icons.value.splice(toIndex, 1, draggedItem)
-    pendingAction.value = 'swap'
+    pendingAction.value = "swap"
     dragFromId.value = draggedItem.id
     dropTargetId.value = toIcon.id
   } else {
     const [draggedItem] = icons.value.splice(fromIndex, 1)
     icons.value.splice(toIndex, 0, draggedItem)
-    pendingAction.value = 'insert'
+    pendingAction.value = "insert"
     dragFromId.value = draggedItem.id
     dropTargetId.value = draggedItem.id
     dragFromIndex.value = toIndex
@@ -254,13 +256,13 @@ const onDragEnd = async () => {
     }
 
     if (res.code === 200) {
-      ElMessage.success(dragMode.value === 'swap' ? '已交换顺序' : '已插入排序')
+      ElMessage.success(dragMode.value === 'swap' ? uiText("已交换顺序") : uiText("已插入排序"))
     } else {
-      ElMessage.error(res.msg || '更新顺序失败')
+      ElMessage.error(res.msg || uiText("更新顺序失败"))
       await getIcons()
     }
   } catch (e) {
-    ElMessage.error('更新顺序失败')
+    ElMessage.error(uiText("更新顺序失败"))
     await getIcons()
   } finally {
     resetDragState()

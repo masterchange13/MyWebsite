@@ -2,27 +2,25 @@
   <div class="page">
     <el-card class="card" shadow="hover">
       <template #header>
-        <div class="card-header">🗒️ 留言板</div>
+        <div class="card-header">{{ $t("🗒️ 留言板") }}</div>
       </template>
 
-      <div class="desc">
-        你可以在这里提交想要的功能/改进点，所有人都会看到你的留言。
-      </div>
+      <div class="desc"> {{ $t("你可以在这里提交想要的功能/改进点，所有人都会看到你的留言。") }} </div>
 
       <el-form :model="form" label-width="90px" class="form">
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="form.title" placeholder="一句话说明你的需求" maxlength="120" show-word-limit />
+        <el-form-item :label="$t(&quot;标题&quot;)" prop="title">
+          <el-input v-model="form.title" :placeholder="$t(&quot;一句话说明你的需求&quot;)" maxlength="120" show-word-limit />
         </el-form-item>
-        <el-form-item label="内容" prop="content">
-          <el-input v-model="form.content" type="textarea" :rows="6" placeholder="尽量描述清楚：场景 / 期望效果 / 参考示例" />
+        <el-form-item :label="$t(&quot;内容&quot;)" prop="content">
+          <el-input v-model="form.content" type="textarea" :rows="6" :placeholder="$t(&quot;尽量描述清楚：场景 / 期望效果 / 参考示例&quot;)" />
         </el-form-item>
-        <el-form-item label="联系方式" prop="contact">
-          <el-input v-model="form.contact" placeholder="可选：邮箱/QQ/微信/手机号（任选其一）" />
+        <el-form-item :label="$t(&quot;联系方式&quot;)" prop="contact">
+          <el-input v-model="form.contact" :placeholder="$t(&quot;可选：邮箱/QQ/微信/手机号（任选其一）&quot;)" />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="submit">提交</el-button>
-          <el-button @click="reset">重置</el-button>
-          <el-button @click="refresh" :loading="loading" style="margin-left: auto;">刷新</el-button>
+          <el-button type="primary" @click="submit">{{ $t("提交") }}</el-button>
+          <el-button @click="reset">{{ $t("重置") }}</el-button>
+          <el-button @click="refresh" :loading="loading" style="margin-left: auto;">{{ $t("刷新") }}</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -30,19 +28,19 @@
     <el-card class="card" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>📌 所有留言</span>
-          <span class="count-badge">{{ items.length }} 条</span>
+          <span>{{ $t("📌 所有留言") }}</span>
+          <span class="count-badge">{{ items.length }} {{ $t("条") }}</span>
         </div>
       </template>
 
-      <div v-if="!items.length" class="empty">还没有留言，快来发布第一条吧！</div>
+      <div v-if="!items.length" class="empty">{{ $t("还没有留言，快来发布第一条吧！") }}</div>
 
       <div v-else class="message-list">
         <div v-for="it in items" :key="it.id" class="message-item">
           <div class="message-header">
             <div class="user-info">
               <img class="user-avatar" :src="getAvatar(it.username)" />
-              <span class="user-name">{{ it.username || '匿名' }}</span>
+              <span class="user-name">{{ it.username || $t("匿名") }}</span>
             </div>
             <div class="message-meta">
               <span :class="['status-tag', statusClass(it.status)]">{{ formatStatus(it.status) }}</span>
@@ -52,7 +50,7 @@
           <div class="message-title">{{ it.title }}</div>
           <div class="message-content">{{ it.content }}</div>
           <div v-if="it.reply" class="message-reply">
-            <div class="reply-label">📢 回复</div>
+            <div class="reply-label">{{ $t("📢 回复") }}</div>
             <div class="reply-body">{{ it.reply }}</div>
           </div>
         </div>
@@ -62,6 +60,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
@@ -95,9 +95,9 @@ const formatTime = (s) => {
 }
 
 const formatStatus = (status) => {
-  if (status === 'done') return '已完成'
-  if (status === 'processing') return '处理中'
-  return '新提交'
+  if (status === 'done') return uiText("已完成")
+  if (status === 'processing') return uiText("处理中")
+  return uiText("新提交")
 }
 
 const statusClass = (status) => {
@@ -127,14 +127,14 @@ const submit = async () => {
   try {
     const res = await request.post('/feedback/submit/', payload)
     if (res?.code === 200) {
-      ElMessage.success('已提交')
+      ElMessage.success(uiText("已提交"))
       reset()
       await refresh()
     } else {
-      ElMessage.error(res?.message || '提交失败')
+      ElMessage.error(res?.message || uiText("提交失败"))
     }
   } catch (e) {
-    ElMessage.error('提交失败')
+    ElMessage.error(uiText("提交失败"))
   }
 }
 

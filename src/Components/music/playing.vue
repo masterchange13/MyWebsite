@@ -18,7 +18,7 @@
                             {{ item.lyric }}
                         </p>
                     </template>
-                    <p style="color: #fff" v-else>文案加载失败！</p>
+                    <p style="color: #fff" v-else>{{ $t("文案加载失败！") }}</p>
                 </div>
             </div>
         </div>

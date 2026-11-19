@@ -50,6 +50,7 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
     showPetals: defaultWebsiteSettings.showPetals,
     topLevelOrder: [...defaultTopLevelOrder],
     submenuOrders: {
+      entertainment: [...defaultSubmenuOrders.entertainment],
       media: [...defaultSubmenuOrders.media],
       tools: [...defaultSubmenuOrders.tools]
     },
@@ -74,6 +75,7 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
         : (Array.isArray(payload.topLevelOrder) ? payload.topLevelOrder : [...defaultTopLevelOrder])
       const submenuOrders = payload.submenu_orders || payload.submenuOrders || {}
       this.submenuOrders = {
+        entertainment: Array.isArray(submenuOrders.entertainment) ? submenuOrders.entertainment : [...defaultSubmenuOrders.entertainment],
         media: Array.isArray(submenuOrders.media) ? submenuOrders.media : [...defaultSubmenuOrders.media],
         tools: Array.isArray(submenuOrders.tools) ? submenuOrders.tools : [...defaultSubmenuOrders.tools]
       }
@@ -146,6 +148,7 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
     normalizeOrders() {
       this.topLevelOrder = normalizeOrder(this.topLevelOrder, defaultTopLevelOrder)
       this.submenuOrders = {
+        entertainment: normalizeOrder(this.submenuOrders?.entertainment, defaultSubmenuOrders.entertainment),
         media: normalizeOrder(this.submenuOrders?.media, defaultSubmenuOrders.media),
         tools: normalizeOrder(this.submenuOrders?.tools, defaultSubmenuOrders.tools)
       }
@@ -162,6 +165,7 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
       this.showPetals = defaultWebsiteSettings.showPetals
       this.topLevelOrder = [...defaultTopLevelOrder]
       this.submenuOrders = {
+        entertainment: [...defaultSubmenuOrders.entertainment],
         media: [...defaultSubmenuOrders.media],
         tools: [...defaultSubmenuOrders.tools]
       }

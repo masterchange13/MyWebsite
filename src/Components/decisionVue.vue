@@ -1,30 +1,30 @@
 <template>
   <div class="decision-page">
     <div class="header">
-      <h2 class="title">决策助手</h2>
-      <p class="subtitle">抛硬币 · 掷骰子 · 随机选择</p>
+      <h2 class="title">{{ $t("决策助手") }}</h2>
+      <p class="subtitle">{{ $t("抛硬币 · 掷骰子 · 随机选择") }}</p>
     </div>
 
     <el-row :gutter="16" class="widgets">
       <!-- 抛硬币 -->
       <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="widget">
-          <template #header><span class="widget-title">🪙 抛硬币</span></template>
+          <template #header><span class="widget-title">{{ $t("🪙 抛硬币") }}</span></template>
           <div class="coin-area" @click="flipCoin">
             <div class="coin" :class="{ flipping: coinFlipping, heads: coinResult === 'heads' }">
               <div class="coin-face front">🪙</div>
               <div class="coin-face back">{{ coinDone ? (coinResult === 'heads' ? '🌕' : '🌑') : '❓' }}</div>
             </div>
           </div>
-          <div class="result-text" v-if="coinDone">{{ coinResult === 'heads' ? '正面' : '反面' }}</div>
-          <div class="result-text muted" v-else>点击硬币</div>
+          <div class="result-text" v-if="coinDone">{{ coinResult === 'heads' ? $t("正面") : $t("反面") }}</div>
+          <div class="result-text muted" v-else>{{ $t("点击硬币") }}</div>
         </el-card>
       </el-col>
 
       <!-- 掷骰子 -->
       <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="widget">
-          <template #header><span class="widget-title">🎲 掷骰子</span></template>
+          <template #header><span class="widget-title">{{ $t("🎲 掷骰子") }}</span></template>
           <div class="dice-select">
             <el-radio-group v-model="diceSides" size="small">
               <el-radio-button :value="4">D4</el-radio-button>
@@ -42,28 +42,28 @@
             </div>
           </div>
           <div class="result-text" v-if="diceDone">D{{ diceSides }} → {{ diceValue }}</div>
-          <div class="result-text muted" v-else>点击骰子</div>
+          <div class="result-text muted" v-else>{{ $t("点击骰子") }}</div>
         </el-card>
       </el-col>
 
       <!-- Yes / No -->
       <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="widget">
-          <template #header><span class="widget-title">✅ Yes or No</span></template>
+          <template #header><span class="widget-title">{{ $t("✅ Yes or No") }}</span></template>
           <div class="yn-area" @click="askYesNo">
             <div class="yn-ball" :class="{ bouncing: ynBouncing }">
               <span v-if="ynDone" class="yn-result">{{ ynAnswer }}</span>
               <span v-else>🤔</span>
             </div>
           </div>
-          <div class="result-text muted" v-if="!ynDone">点击球问一个问题</div>
+          <div class="result-text muted" v-if="!ynDone">{{ $t("点击球问一个问题") }}</div>
         </el-card>
       </el-col>
 
       <!-- 随机数 -->
       <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="widget">
-          <template #header><span class="widget-title">🔢 随机数</span></template>
+          <template #header><span class="widget-title">{{ $t("🔢 随机数") }}</span></template>
           <div class="range-inputs">
             <el-input-number v-model="randMin" :min="0" :max="9999" size="small" controls-position="right" />
             <span class="range-sep">~</span>
@@ -74,19 +74,19 @@
               {{ randDone ? randValue : '?' }}
             </div>
           </div>
-          <div class="result-text muted" v-if="!randDone">点击生成</div>
+          <div class="result-text muted" v-if="!randDone">{{ $t("点击生成") }}</div>
         </el-card>
       </el-col>
 
       <!-- 多选一 -->
       <el-col :xs="24" :sm="12" :md="8">
         <el-card shadow="hover" class="widget">
-          <template #header><span class="widget-title">📋 多选一</span></template>
+          <template #header><span class="widget-title">{{ $t("📋 多选一") }}</span></template>
           <el-input
             v-model="pickInput"
             type="textarea"
             :rows="2"
-            placeholder="每行一个选项，或用逗号分隔"
+            :placeholder="$t(&quot;每行一个选项，或用逗号分隔&quot;)"
             size="small"
             class="pick-input"
           />
@@ -95,8 +95,8 @@
               {{ pickDone ? pickResult : '🎯' }}
             </div>
           </div>
-          <div class="result-text muted" v-if="!pickDone">点击抽取</div>
-          <div class="result-text" v-else>抽中：{{ pickResult }}</div>
+          <div class="result-text muted" v-if="!pickDone">{{ $t("点击抽取") }}</div>
+          <div class="result-text" v-else>{{ $t("抽中：") }}{{ pickResult }}</div>
         </el-card>
       </el-col>
     </el-row>
@@ -105,8 +105,8 @@
     <el-card shadow="hover" class="history-card" v-if="showHistory">
       <template #header>
         <div class="history-header">
-          <span>📜 决策记录</span>
-          <el-button size="small" type="danger" text @click="clearHistory">清空</el-button>
+          <span>{{ $t("📜 决策记录") }}</span>
+          <el-button size="small" type="danger" text @click="clearHistory">{{ $t("清空") }}</el-button>
         </div>
       </template>
       <div class="history-list" v-if="history.length > 0">
@@ -117,15 +117,17 @@
           <span class="h-time">{{ new Date(h.created_at).toLocaleTimeString() }}</span>
         </div>
       </div>
-      <div class="history-empty" v-else>暂无记录，开始做决策吧 🎯</div>
+      <div class="history-empty" v-else>{{ $t("暂无记录，开始做决策吧 🎯") }}</div>
     </el-card>
     <div class="history-toggle" @click="showHistory = !showHistory">
-      {{ showHistory ? '隐藏记录 ▲' : '查看记录 ▼' }}
+      {{ showHistory ? $t("隐藏记录 ▲") : $t("查看记录 ▼") }}
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, onMounted } from 'vue'
 import { decisionApi } from '@/api/decisionApi'
 
@@ -160,11 +162,11 @@ const clearHistory = async () => {
 }
 
 const typeLabel = {
-  coin: '🪙抛硬币',
-  dice: '🎲掷骰子',
+  coin: uiText("🪙抛硬币"),
+  dice: uiText("🎲掷骰子"),
   yesno: '✅Yes/No',
-  random: '🔢随机数',
-  pick: '📋多选一',
+  random: uiText("🔢随机数"),
+  pick: uiText("📋多选一"),
 }
 
 onMounted(() => {
@@ -185,7 +187,7 @@ const flipCoin = () => {
     coinResult.value = Math.random() < 0.5 ? 'heads' : 'tails'
     coinDone.value = true
     coinFlipping.value = false
-    saveDecision('coin', coinResult.value === 'heads' ? '正面' : '反面')
+    saveDecision('coin', coinResult.value === 'heads' ? uiText("正面") : uiText("反面"))
   }, 600)
 }
 
@@ -288,7 +290,7 @@ const pickOne = () => {
       pickResult.value = items[Math.floor(Math.random() * items.length)]
       pickDone.value = true
       pickPopping.value = false
-      saveDecision('pick', pickResult.value, `${items.length}个选项中抽取`)
+      saveDecision('pick', pickResult.value, uiText("{0}个选项中抽取", [items.length]))
     }
   }, 50)
 }

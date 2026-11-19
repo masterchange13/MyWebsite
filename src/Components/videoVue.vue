@@ -2,31 +2,33 @@
   <div class="video-page">
     <el-card class="video-header" shadow="never">
       <div class="heading">
-        <div class="title">摄像头视频</div>
-        <p class="subtitle" v-if="camera.device">{{ camera.platform }} · {{ camera.backend === 'picamera2' ? '树莓派排线摄像头' : 'USB / 系统摄像头' }} · {{ camera.device }}</p>
-        <p class="subtitle" v-else>查看后端服务器连接的摄像头</p>
+        <div class="title">{{ $t("摄像头视频") }}</div>
+        <p class="subtitle" v-if="camera.device">{{ camera.platform }} · {{ camera.backend === 'picamera2' ? $t("树莓派排线摄像头") : $t("USB / 系统摄像头") }} · {{ camera.device }}</p>
+        <p class="subtitle" v-else>{{ $t("查看后端服务器连接的摄像头") }}</p>
       </div>
       <div class="tools">
-        <span class="label">尺寸</span>
+        <span class="label">{{ $t("尺寸") }}</span>
         <el-slider v-model="value" :min="10" :max="100" :step="10" show-stops class="size-slider" />
-        <el-button @click="connectVideo" :loading="loading">重新连接</el-button>
+        <el-button @click="connectVideo" :loading="loading">{{ $t("重新连接") }}</el-button>
       </div>
     </el-card>
 
     <el-card class="video-body" shadow="always">
       <div class="video-wrap">
-        <div v-if="loading" class="video-state" role="status">正在连接摄像头...</div>
+        <div v-if="loading" class="video-state" role="status">{{ $t("正在连接摄像头...") }}</div>
         <div v-else-if="errorMessage" class="video-state" role="alert">
-          <p>{{ errorMessage }}</p>
-          <el-button @click="connectVideo">重试</el-button>
+          <p>{{ $t(errorMessage) }}</p>
+          <el-button @click="connectVideo">{{ $t("重试") }}</el-button>
         </div>
-        <img v-if="videoSrc" :src="videoSrc" :style="{ width: value + '%', height: 'auto' }" alt="服务器摄像头实时画面" @error="handleStreamError" />
+        <img v-if="videoSrc" :src="videoSrc" :style="{ width: value + '%', height: 'auto' }" :alt="$t(&quot;服务器摄像头实时画面&quot;)" @error="handleStreamError" />
       </div>
     </el-card>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { videoApi } from '@/api/videoApi'
 
@@ -42,11 +44,11 @@ let generation = 0
 let disposed = false
 
 function errorText(error) {
-  if (error?.response?.status === 401) return '请先登录后查看摄像头。'
-  if (error?.response?.status === 404) return '视频接口不存在，请更新后端并检查代理地址。'
+  if (error?.response?.status === 401) return uiText("请先登录后查看摄像头。")
+  if (error?.response?.status === 404) return uiText("视频接口不存在，请更新后端并检查代理地址。")
   if (error?.response?.data?.message) return error.response.data.message
-  if (['ECONNABORTED', 'ETIMEDOUT'].includes(error?.code)) return '连接摄像头超时，请检查后端服务和设备。'
-  return error?.message || '无法连接摄像头，请检查后端服务、设备权限和摄像头设置。'
+  if (['ECONNABORTED', 'ETIMEDOUT'].includes(error?.code)) return uiText("连接摄像头超时，请检查后端服务和设备。")
+  return error?.message || uiText("无法连接摄像头，请检查后端服务、设备权限和摄像头设置。")
 }
 
 function stopVideo() {
@@ -69,7 +71,7 @@ async function connectVideo() {
   try {
     const response = await videoApi.getStatus(controller.signal)
     if (disposed || current !== generation) return
-    if (response.code !== 200) throw new Error(response.message || '摄像头暂时不可用。')
+    if (response.code !== 200) throw new Error(response.message || uiText("摄像头暂时不可用。"))
     camera.value = response.data || {}
     videoSrc.value = `/api/video_feed/?connection=${Date.now()}-${current}`
     healthTimer = setInterval(checkHealth, 5000)
@@ -91,7 +93,7 @@ async function checkHealth() {
   try {
     const response = await videoApi.getStatus(controller.signal, true)
     if (disposed || current !== generation) return
-    if (response.code !== 200) throw new Error(response.message || '摄像头连接已中断。')
+    if (response.code !== 200) throw new Error(response.message || uiText("摄像头连接已中断。"))
     camera.value = response.data || {}
   } catch (error) {
     if (!disposed && current === generation && error?.code !== 'ERR_CANCELED') {
@@ -108,7 +110,7 @@ async function checkHealth() {
 
 function handleStreamError() {
   if (!videoSrc.value || disposed) return
-  errorMessage.value = '视频流无法加载或已中断，请重新连接；同时检查代理是否开启了视频流缓冲。'
+  errorMessage.value = uiText("视频流无法加载或已中断，请重新连接；同时检查代理是否开启了视频流缓冲。")
   stopVideo()
 }
 

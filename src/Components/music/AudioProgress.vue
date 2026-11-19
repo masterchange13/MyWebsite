@@ -7,7 +7,7 @@
     step="0.1"
     :value="displayPercent"
     :disabled="disabled"
-    :aria-label="label"
+    :aria-label="$t(label)"
     :style="{ '--progress': displayPercent + '%' }"
     @input="previewSeek"
     @change="commitSeek"
@@ -17,12 +17,14 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { computed, ref } from 'vue'
 
 const props = defineProps({
   percent: { type: Number, default: 0 },
   disabled: { type: Boolean, default: false },
-  label: { type: String, default: '播放进度' },
+  label: { type: String, default: uiText("播放进度") },
 })
 const emit = defineEmits(['seek'])
 const preview = ref(null)

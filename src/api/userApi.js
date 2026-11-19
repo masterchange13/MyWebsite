@@ -5,21 +5,22 @@ const login = ({ username, password }) => {
     url: '/users/login/',
     method: 'post',
     withCredentials: true,
+    silentError: true,
     data: { username, password }
   })
 }
 
 const register = ({ username, password, email }) => {
-  return request.post('/users/register/', { username, password, email })
+  return request.post('/users/register/', { username, password, email }, { silentError: true })
 }
 
 const getCurrentUser = () => {
   return request.get('/users/me/')
 }
 
-const getUserDetail = ({ id }) => {
+const getUserDetail = ({ id, username } = {}) => {
   return request.get('/users/detail/', {
-    params: { id },
+    params: { id, username },
     silentError: true
   })
 }
@@ -38,5 +39,7 @@ export const userApi = {
   getCurrentUser,
   getUserDetail,
   updateUser,
+  uploadAvatar: (file) => { const data = new FormData(); data.append('avatar', file); return request.post('/users/avatar/', data); },
+  removeAvatar: () => request.delete('/users/avatar/'),
   logout
 }

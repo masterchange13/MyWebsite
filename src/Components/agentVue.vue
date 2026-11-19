@@ -4,10 +4,10 @@
       <div class="layout">
         <aside class="sidebar">
           <div class="sidebar-head">
-            <div class="sidebar-title">Agent</div>
-            <el-button type="primary" size="small" @click="newConversation" :loading="convLoading">新建对话</el-button>
+            <div class="sidebar-title">{{ $t("Agent") }}</div>
+            <el-button type="primary" size="small" @click="newConversation" :loading="convLoading">{{ $t("新建对话") }}</el-button>
           </div>
-          <div class="sidebar-sub">点击切换历史对话</div>
+          <div class="sidebar-sub">{{ $t("点击切换历史对话") }}</div>
           <el-scrollbar class="conv-list">
             <button
               v-for="c in conversations"
@@ -17,7 +17,7 @@
               :class="{ active: c.id === activeConversationId }"
               @click="switchConversation(c.id)"
             >
-              <div class="conv-title">{{ c.title || '新对话' }}</div>
+              <div class="conv-title">{{ c.title || $t("新对话") }}</div>
               <div class="conv-meta">{{ formatDateTime(c.update_time || c.created_time) }}</div>
             </button>
           </el-scrollbar>
@@ -26,13 +26,13 @@
         <main class="main">
           <div class="main-head">
             <div class="main-title">{{ activeTitle }}</div>
-            <div class="main-sub">支持流式输出与历史记录</div>
+            <div class="main-sub">{{ $t("支持流式输出与历史记录") }}</div>
           </div>
 
           <el-scrollbar class="messages" ref="scrollRef">
             <div v-for="(m, i) in messages" :key="m.id || i" :class="['message', m.role]">
               <div class="bubble">
-                <div class="role">{{ m.role === 'user' ? '我' : 'Agent' }}</div>
+                <div class="role">{{ m.role === 'user' ? $t("我") : $t("Agent") }}</div>
                 <div class="content">{{ m.content }}</div>
                 <div class="time">{{ formatTime(m.created_time || m.time) }}</div>
               </div>
@@ -44,12 +44,12 @@
               v-model="input"
               type="textarea"
               :rows="3"
-              placeholder="输入你的问题...（Ctrl+Enter 发送）"
+              :placeholder="$t(&quot;输入你的问题...（Ctrl+Enter 发送）&quot;)"
               @keydown.ctrl.enter="send"
             />
             <div class="actions">
-              <el-button type="primary" @click="send" :loading="sending">发送</el-button>
-              <el-button @click="newConversation" :loading="convLoading">新对话</el-button>
+              <el-button type="primary" @click="send" :loading="sending">{{ $t("发送") }}</el-button>
+              <el-button @click="newConversation" :loading="convLoading">{{ $t("新对话") }}</el-button>
             </div>
           </div>
         </main>
@@ -59,6 +59,8 @@
   </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { agentApi } from '@/api/agentApi'
@@ -69,7 +71,7 @@ const username = computed(() => userStore.getUsername())
 
 const conversations = ref([])
 const activeConversationId = ref(null)
-const activeTitle = ref('新对话')
+const activeTitle = ref(uiText("新对话"))
 const convLoading = ref(false)
 
 const messages = ref([])
@@ -115,10 +117,10 @@ const loadMessages = async (conversationId) => {
     const res = await agentApi.listMessages({ conversation_id: conversationId })
     const data = res?.data || {}
     messages.value = data.messages || []
-    activeTitle.value = data.conversation?.title || '新对话'
+    activeTitle.value = data.conversation?.title || uiText("新对话")
   } catch (e) {
     messages.value = []
-    activeTitle.value = '新对话'
+    activeTitle.value = uiText("新对话")
   } finally {
     await scrollToBottom()
   }
@@ -127,7 +129,7 @@ const loadMessages = async (conversationId) => {
 const newConversation = async () => {
   convLoading.value = true
   try {
-    const res = await agentApi.createConversation({ title: '新对话' })
+    const res = await agentApi.createConversation({ get title() { return uiText("新对话") } })
     const id = res?.data?.id
     await loadConversations()
     if (id) {
@@ -135,7 +137,7 @@ const newConversation = async () => {
       await loadMessages(id)
     }
   } catch (e) {
-    ElMessage.error('新建对话失败')
+    ElMessage.error(uiText("新建对话失败"))
   } finally {
     convLoading.value = false
   }
@@ -242,8 +244,8 @@ const send = async () => {
   try {
     await startStream({ conversationId: convId, text })
   } catch (e) {
-    ElMessage.error('发送失败')
-    messages.value.push({ role: 'assistant', content: '服务暂不可用，请稍后再试。', time: Date.now() })
+    ElMessage.error(uiText("发送失败"))
+    messages.value.push({ role: 'assistant', content: uiText("服务暂不可用，请稍后再试。"), time: Date.now() })
   } finally {
     sending.value = false
     await scrollToBottom()

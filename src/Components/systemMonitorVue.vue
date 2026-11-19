@@ -3,47 +3,47 @@
     <!-- 顶部 -->
     <div class="sm-header">
       <div class="sm-heading">
-        <h2 class="sm-title">系统监控</h2>
+        <h2 class="sm-title">{{ $t("系统监控") }}</h2>
         <p class="sm-subtitle" v-if="status.hostname">{{ status.hostname }} · {{ platformLabel }} · {{ status.platform_info.machine }}</p>
-        <p class="sm-subtitle" v-if="lastUpdate">{{ status.platform_info.mode === 'auto' ? '自动识别服务器平台' : '使用部署时的平台设置' }}<template v-if="status.platform_info.model"> · {{ status.platform_info.model }}</template></p>
+        <p class="sm-subtitle" v-if="lastUpdate">{{ status.platform_info.mode === 'auto' ? $t("自动识别服务器平台") : $t("使用部署时的平台设置") }}<template v-if="status.platform_info.model"> · {{ status.platform_info.model }}</template></p>
       </div>
       <div class="sm-refresh">
         <span class="sm-dot" :class="{ live: !!lastUpdate && !authError && !errorMessage }"></span>
         <span>{{ lastUpdateText }}</span>
-        <span v-if="!authError">· 每 5 秒自动刷新</span>
-        <el-button size="small" :loading="inFlight" @click="loadStatus">刷新</el-button>
+        <span v-if="!authError">{{ $t("· 每 5 秒自动刷新") }}</span>
+        <el-button size="small" :loading="inFlight" @click="loadStatus">{{ $t("刷新") }}</el-button>
       </div>
     </div>
 
     <!-- 未登录 -->
     <div v-if="authError" class="sm-state">
       <div class="sm-state-icon">🔒</div>
-      <p>请先登录后使用系统监控</p>
+      <p>{{ $t("请先登录后使用系统监控") }}</p>
     </div>
 
     <!-- 加载中 -->
     <div v-else-if="loading" class="sm-state">
       <div class="sm-state-icon">⏳</div>
-      <p>加载中...</p>
+      <p>{{ $t("加载中...") }}</p>
     </div>
 
     <div v-else-if="errorMessage && !lastUpdate" class="sm-state" role="alert">
       <div class="sm-state-icon">⚠️</div>
-      <p>{{ errorMessage }}</p>
-      <el-button @click="loadStatus" :loading="inFlight">重试</el-button>
+      <p>{{ $t(errorMessage) }}</p>
+      <el-button @click="loadStatus" :loading="inFlight">{{ $t("重试") }}</el-button>
     </div>
 
     <!-- 内容 -->
     <div v-else class="sm-content">
-      <el-alert v-if="errorMessage" :title="errorMessage + '；当前保留上次成功获取的数据。'" type="warning" :closable="false" show-icon />
-      <el-alert v-for="warning in status.warnings" :key="warning" :title="warning" type="warning" :closable="false" show-icon />
+      <el-alert v-if="errorMessage" :title="$t(errorMessage) + $t('；当前保留上次成功获取的数据。')" type="warning" :closable="false" show-icon />
+      <el-alert v-for="warning in status.warnings" :key="warning" :title="$t(warning)" type="warning" :closable="false" show-icon />
       <!-- 统计卡 -->
       <div class="sm-grid">
         <!-- CPU -->
         <div class="sm-card">
-          <div class="sm-card-label">CPU 使用率</div>
+          <div class="sm-card-label">{{ $t("CPU 使用率") }}</div>
           <div class="sm-big">{{ cpu.percent != null ? cpu.percent.toFixed(1) + '%' : '--' }}</div>
-          <div class="sm-sub">{{ cpu.core_count }} 核 · {{ cpu.freq_mhz != null ? cpu.freq_mhz + ' MHz' : '--' }}</div>
+          <div class="sm-sub">{{ cpu.core_count }} {{ $t("核 ·") }} {{ cpu.freq_mhz != null ? cpu.freq_mhz + ' MHz' : '--' }}</div>
           <div v-if="cpu.per_core" class="sm-cores">
             <div v-for="(c, i) in cpu.per_core" :key="i" class="sm-core">
               <span class="sm-core-n">{{ i + 1 }}</span>
@@ -54,7 +54,7 @@
 
         <!-- 内存 -->
         <div class="sm-card">
-          <div class="sm-card-label">内存</div>
+          <div class="sm-card-label">{{ $t("内存") }}</div>
           <div class="sm-big">{{ memory.percent != null ? memory.percent.toFixed(1) + '%' : '--' }}</div>
           <el-progress v-if="memory.percent != null" :percentage="Math.round(memory.percent)" :stroke-width="8" :show-text="false" />
           <div class="sm-sub">{{ formatBytes(memory.used) }} / {{ formatBytes(memory.total) }}</div>
@@ -62,16 +62,16 @@
 
         <!-- 磁盘 -->
         <div class="sm-card">
-          <div class="sm-card-label">磁盘</div>
+          <div class="sm-card-label">{{ $t("磁盘") }}</div>
           <div class="sm-big">{{ disk.percent != null ? disk.percent.toFixed(1) + '%' : '--' }}</div>
           <el-progress v-if="disk.percent != null" :percentage="Math.round(disk.percent)" :stroke-width="8" :show-text="false" />
-          <div class="sm-sub">剩余 {{ formatBytes(disk.free) }} / {{ formatBytes(disk.total) }}</div>
-          <div class="sm-sub">监控分区：{{ disk.mount }}</div>
+          <div class="sm-sub">{{ $t("剩余") }} {{ formatBytes(disk.free) }} / {{ formatBytes(disk.total) }}</div>
+          <div class="sm-sub">{{ $t("监控分区：") }}{{ disk.mount }}</div>
         </div>
 
         <!-- 温度 -->
         <div class="sm-card">
-          <div class="sm-card-label">温度</div>
+          <div class="sm-card-label">{{ $t("温度") }}</div>
           <div class="sm-big">
             {{ temperature.cpu_celsius != null ? temperature.cpu_celsius.toFixed(1) + '°C' : '--' }}
           </div>
@@ -83,35 +83,35 @@
 
         <!-- 运行时间 -->
         <div class="sm-card">
-          <div class="sm-card-label">运行时长</div>
+          <div class="sm-card-label">{{ $t("运行时长") }}</div>
           <div class="sm-big sm-uptime">{{ status.uptime_seconds != null ? formatUptime(status.uptime_seconds) : '--' }}</div>
-          <div class="sm-sub">开机于 {{ bootTimeText }}</div>
+          <div class="sm-sub">{{ $t("开机于") }} {{ bootTimeText }}</div>
         </div>
 
         <!-- 负载 -->
         <div class="sm-card">
-          <div class="sm-card-label">平均负载</div>
+          <div class="sm-card-label">{{ $t("平均负载") }}</div>
           <div v-if="cpu.load" class="sm-load">
-            <div class="sm-load-row"><span>1 分钟</span><strong>{{ cpu.load[0] }}</strong></div>
-            <div class="sm-load-row"><span>5 分钟</span><strong>{{ cpu.load[1] }}</strong></div>
-            <div class="sm-load-row"><span>15 分钟</span><strong>{{ cpu.load[2] }}</strong></div>
+            <div class="sm-load-row"><span>{{ $t("1 分钟") }}</span><strong>{{ cpu.load[0] }}</strong></div>
+            <div class="sm-load-row"><span>{{ $t("5 分钟") }}</span><strong>{{ cpu.load[1] }}</strong></div>
+            <div class="sm-load-row"><span>{{ $t("15 分钟") }}</span><strong>{{ cpu.load[2] }}</strong></div>
           </div>
           <div v-else class="sm-big sm-uptime">--</div>
-          <div class="sm-sub">{{ status.platform === 'Windows' ? 'Windows 不提供该负载指标' : '系统负载（1 / 5 / 15 分钟）' }}</div>
+          <div class="sm-sub">{{ status.platform === 'Windows' ? $t("Windows 不提供该负载指标") : $t("系统负载（1 / 5 / 15 分钟）") }}</div>
         </div>
 
         <!-- 网络 -->
         <div class="sm-card">
-          <div class="sm-card-label">网络</div>
+          <div class="sm-card-label">{{ $t("网络") }}</div>
           <div class="sm-net">
-            <div class="sm-net-row"><span class="sm-net-arrow down">↓</span><span>接收 {{ formatBytes(status.network.bytes_recv) }}</span></div>
-            <div class="sm-net-row"><span class="sm-net-arrow up">↑</span><span>发送 {{ formatBytes(status.network.bytes_sent) }}</span></div>
+            <div class="sm-net-row"><span class="sm-net-arrow down">↓</span><span>{{ $t("接收") }} {{ formatBytes(status.network.bytes_recv) }}</span></div>
+            <div class="sm-net-row"><span class="sm-net-arrow up">↑</span><span>{{ $t("发送") }} {{ formatBytes(status.network.bytes_sent) }}</span></div>
           </div>
           <div class="sm-sub">
             <template v-if="status.network.interfaces.length">
               <span v-for="(it, i) in status.network.interfaces" :key="i" class="sm-ip">{{ it.name }}: {{ it.address }}</span>
             </template>
-            <template v-else>无网络数据</template>
+            <template v-else>{{ $t("无网络数据") }}</template>
           </div>
         </div>
       </div>
@@ -119,19 +119,19 @@
       <!-- 历史走势 -->
       <div class="sm-history">
         <spark-card
-          title="CPU 使用率"
+          :title="$t(&quot;CPU 使用率&quot;)"
           :history="cpuHistory"
           unit="%"
           color="#00f5ff"
         />
         <spark-card
-          title="内存使用率"
+          :title="$t(&quot;内存使用率&quot;)"
           :history="memHistory"
           unit="%"
           color="#9085e9"
         />
         <spark-card
-          title="温度"
+          :title="$t(&quot;温度&quot;)"
           :history="tempHistory"
           unit="°C"
           color="#d95926"
@@ -142,6 +142,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, reactive, computed, onMounted, onBeforeUnmount, defineComponent, h } from 'vue'
 import { systemApi } from '@/api/systemApi'
 
@@ -177,10 +179,10 @@ const temperature = computed(() => status.temperature)
 const platformLabel = computed(() => status.platform_info.label || status.platform)
 const temperatureText = computed(() => {
   if (temperature.value.source === 'thermal_zone') {
-    return status.platform_info.collector === 'raspberrypi' ? '树莓派 CPU 热区' : 'Linux CPU 热区'
+    return status.platform_info.collector === 'raspberrypi' ? uiText("树莓派 CPU 热区") : uiText("Linux CPU 热区")
   }
-  if (temperature.value.source === 'psutil') return 'CPU 温度传感器'
-  return status.platform === 'Windows' ? 'Windows 暂无可用的 CPU 温度传感器' : '未检测到可读取的 CPU 温度传感器'
+  if (temperature.value.source === 'psutil') return uiText("CPU 温度传感器")
+  return status.platform === 'Windows' ? uiText("Windows 暂无可用的 CPU 温度传感器") : uiText("未检测到可读取的 CPU 温度传感器")
 })
 
 const tempLevel = computed(() => {
@@ -190,9 +192,9 @@ const tempLevel = computed(() => {
   if (t < 75) return 'warning'
   return 'critical'
 })
-const tempLevelText = computed(() => ({ good: '正常', warning: '偏高', critical: '高温' })[tempLevel.value] || '')
+const tempLevelText = computed(() => ({ good: uiText("正常"), warning: uiText("偏高"), critical: uiText("高温") })[tempLevel.value] || '')
 
-const lastUpdateText = computed(() => lastUpdate.value ? `更新于 ${formatClock(lastUpdate.value)}` : '等待数据')
+const lastUpdateText = computed(() => lastUpdate.value ? uiText("更新于 {0}", [formatClock(lastUpdate.value)]) : uiText("等待数据"))
 const bootTimeText = computed(() => status.boot_time ? formatClock(new Date(status.boot_time * 1000)) : '--')
 
 function formatBytes(bytes) {
@@ -208,9 +210,9 @@ function formatUptime(seconds) {
   const d = Math.floor(seconds / 86400)
   const h = Math.floor((seconds % 86400) / 3600)
   const m = Math.floor((seconds % 3600) / 60)
-  if (d > 0) return `${d}天 ${h}小时 ${m}分钟`
-  if (h > 0) return `${h}小时 ${m}分钟`
-  return `${m}分钟`
+  if (d > 0) return uiText("{0}天 {1}小时 {2}分钟", [d, h, m])
+  if (h > 0) return uiText("{0}小时 {1}分钟", [h, m])
+  return uiText("{0}分钟", [m])
 }
 
 function formatClock(date) {
@@ -233,7 +235,7 @@ async function loadStatus() {
     if (res.code === 200) {
       const d = res.data
       if (!d || !d.cpu || !d.memory || !d.disk || !d.network || !d.temperature) {
-        throw new Error('系统监控返回的数据不完整，请检查后端版本。')
+        throw new Error(uiText("系统监控返回的数据不完整，请检查后端版本。"))
       }
       for (const key of ['cpu', 'memory', 'disk', 'temperature', 'network', 'platform_info']) {
         Object.assign(status[key], d[key] || {})
@@ -252,7 +254,7 @@ async function loadStatus() {
     } else if (res.code === 401) {
       authError.value = true
     } else {
-      errorMessage.value = res.message || '系统监控暂时不可用，请重试。'
+      errorMessage.value = res.message || uiText("系统监控暂时不可用，请重试。")
     }
   } catch (err) {
     if (disposed || err?.code === 'ERR_CANCELED') return
@@ -261,12 +263,12 @@ async function loadStatus() {
     } else {
       errorMessage.value = err?.response?.data?.message || (
         ['ECONNABORTED', 'ETIMEDOUT'].includes(err?.code)
-          ? '获取系统状态超时，请检查后端服务是否正常运行。'
+          ? uiText("获取系统状态超时，请检查后端服务是否正常运行。")
           : err?.response?.status
-            ? `获取系统状态失败（HTTP ${err.response.status}），请检查后端服务。`
+            ? uiText("获取系统状态失败（HTTP {0}），请检查后端服务。", [err.response.status])
             : err?.message === 'Network Error'
-              ? '无法连接监控服务，请检查网络和后端地址。'
-              : err?.message || '获取系统状态失败，请重试。'
+              ? uiText("无法连接监控服务，请检查网络和后端地址。")
+              : err?.message || uiText("获取系统状态失败，请重试。")
       )
     }
   } finally {
@@ -429,7 +431,7 @@ const SparkCard = defineComponent({
                 ])
               : null,
           ])
-        : h('div', { class: 'sm-spark-empty' }, '暂无数据'),
+        : h('div', { class: 'sm-spark-empty' }, uiText("暂无数据")),
     ])
   },
 })

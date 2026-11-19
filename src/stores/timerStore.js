@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
+import { t } from '@/i18n'
 
 const clamp01 = (n) => Math.max(0, Math.min(1, n))
 
@@ -88,7 +89,7 @@ export const useTimerStore = defineStore('timer', {
         this.isAlarmPlaying = true
       } catch {
         this.isAlarmPlaying = false
-        ElMessage.warning('浏览器限制自动播放声音，可先点击“试听”启用音频播放权限')
+        ElMessage.warning(t("浏览器限制自动播放声音，可先点击“试听”启用音频播放权限"))
       }
     },
     stopAlarm() {
@@ -112,7 +113,7 @@ export const useTimerStore = defineStore('timer', {
       if (left <= 0) {
         this._stopInterval()
         this.isRunning = false
-        ElMessage.success('倒计时结束')
+        ElMessage.success(t("倒计时结束"))
         this.startAlarm()
       }
     },
@@ -144,7 +145,7 @@ export const useTimerStore = defineStore('timer', {
       this.stopAlarm()
       if ((this.remainingSeconds || 0) <= 0) this.remainingSeconds = Math.max(0, this.durationSeconds || 0)
       if ((this.remainingSeconds || 0) <= 0) {
-        ElMessage.warning('请先设置倒计时时间')
+        ElMessage.warning(t("请先设置倒计时时间"))
         return
       }
       await this.primeAudio()

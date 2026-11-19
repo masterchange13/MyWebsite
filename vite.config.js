@@ -30,17 +30,18 @@ export default defineConfig({
     proxy: {
       '/terminal/ws': {
         target: apiTarget.replace(/^http/, 'ws'),
-        changeOrigin: true,
+        changeOrigin: false,
         ws: true,
       },
       '/api': {
         target: apiTarget,
-        changeOrigin: true,
+        // Keep the browser's Host (including port) aligned with its Origin for Django CSRF.
+        changeOrigin: false,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
       '/chat': {
         target: apiTarget.replace(/^http/, 'ws'),
-        changeOrigin: true,
+        changeOrigin: false,
         ws: true,
       },
     },

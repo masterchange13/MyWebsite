@@ -37,6 +37,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
@@ -93,7 +95,7 @@ const tokenize = (input) => {
       let j = i + 1
       while (j < s.length && (isDigit(s[j]) || s[j] === '.')) j++
       const numStr = s.slice(i, j)
-      if (numStr === '.' || numStr.split('.').length > 2) throw new Error('数字格式错误')
+      if (numStr === '.' || numStr.split('.').length > 2) throw new Error(uiText("数字格式错误"))
       tokens.push({ type: 'num', value: parseFloat(numStr) })
       i = j
       continue
@@ -108,7 +110,7 @@ const tokenize = (input) => {
       i++
       continue
     }
-    throw new Error('包含不支持的字符')
+    throw new Error(uiText("包含不支持的字符"))
   }
   return tokens
 }
@@ -132,7 +134,7 @@ const toRpn = (tokens) => {
     }
     if (t.type === ')') {
       while (stack.length && stack[stack.length - 1].type !== '(') output.push(stack.pop())
-      if (!stack.length) throw new Error('括号不匹配')
+      if (!stack.length) throw new Error(uiText("括号不匹配"))
       stack.pop()
       prev = t
       continue
@@ -153,12 +155,12 @@ const toRpn = (tokens) => {
       prev = t
       continue
     }
-    throw new Error('表达式错误')
+    throw new Error(uiText("表达式错误"))
   }
 
   while (stack.length) {
     const t = stack.pop()
-    if (t.type === '(') throw new Error('括号不匹配')
+    if (t.type === '(') throw new Error(uiText("括号不匹配"))
     output.push(t)
   }
   return output
@@ -174,22 +176,22 @@ const evalRpn = (rpn) => {
     if (t.type === 'op') {
       const b = st.pop()
       const a = st.pop()
-      if (a == null || b == null) throw new Error('表达式不完整')
+      if (a == null || b == null) throw new Error(uiText("表达式不完整"))
       if (t.value === '+') st.push(a + b)
       else if (t.value === '-') st.push(a - b)
       else if (t.value === '*') st.push(a * b)
       else if (t.value === '/') st.push(a / b)
-      else throw new Error('运算符错误')
+      else throw new Error(uiText("运算符错误"))
       continue
     }
-    throw new Error('表达式错误')
+    throw new Error(uiText("表达式错误"))
   }
-  if (st.length !== 1) throw new Error('表达式不完整')
+  if (st.length !== 1) throw new Error(uiText("表达式不完整"))
   return st[0]
 }
 
 const formatNumber = (n) => {
-  if (!isFinite(n)) return '错误'
+  if (!isFinite(n)) return uiText("错误")
   const s = String(n)
   if (s.includes('e')) return s
   const rounded = Math.round(n * 1e12) / 1e12
@@ -206,7 +208,7 @@ const evaluate = () => {
     result.value = formatNumber(v)
   } catch (e) {
     result.value = ''
-    ElMessage.error(e?.message || '计算失败')
+    ElMessage.error(e?.message || uiText("计算失败"))
   }
 }
 

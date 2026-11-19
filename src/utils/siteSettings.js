@@ -1,4 +1,5 @@
-export const themeOptions = [
+import { localizeData } from '../i18n/index.js'
+export const themeOptions = localizeData([
   {
     id: 'cyber',
     name: 'Cyber Night',
@@ -293,11 +294,11 @@ export const themeOptions = [
       '--login-character-3': '#b8efff'
     }
   }
-]
+])
 
 export const themeMap = Object.fromEntries(themeOptions.map((theme) => [theme.id, theme]))
 
-export const densityOptions = [
+export const densityOptions = localizeData([
   {
     id: 'compact',
     name: '紧凑',
@@ -328,9 +329,9 @@ export const densityOptions = [
       '--app-card-padding': '24px'
     }
   }
-]
+])
 
-export const surfaceStyleOptions = [
+export const surfaceStyleOptions = localizeData([
   {
     id: 'glass',
     name: '玻璃',
@@ -361,9 +362,9 @@ export const surfaceStyleOptions = [
       '--app-card-shadow': '0 0 0 rgba(0, 0, 0, 0)'
     }
   }
-]
+])
 
-export const cornerStyleOptions = [
+export const cornerStyleOptions = localizeData([
   {
     id: 'sharp',
     name: '利落',
@@ -394,9 +395,9 @@ export const cornerStyleOptions = [
       '--app-radius-lg': '28px'
     }
   }
-]
+])
 
-export const fontScaleOptions = [
+export const fontScaleOptions = localizeData([
   {
     id: 'compact',
     name: '小',
@@ -421,16 +422,18 @@ export const fontScaleOptions = [
       '--app-font-scale': '1.08'
     }
   }
-]
+])
 
 export const densityMap = Object.fromEntries(densityOptions.map((item) => [item.id, item]))
 export const surfaceStyleMap = Object.fromEntries(surfaceStyleOptions.map((item) => [item.id, item]))
 export const cornerStyleMap = Object.fromEntries(cornerStyleOptions.map((item) => [item.id, item]))
 export const fontScaleMap = Object.fromEntries(fontScaleOptions.map((item) => [item.id, item]))
 
-export const topLevelMenuDefinitions = {
+export const topLevelMenuDefinitions = localizeData({
   media: { id: 'media', type: 'submenu', label: 'Media Hub', icon: 'Location' },
   tools: { id: 'tools', type: 'submenu', label: 'Tools', icon: 'IconMenu' },
+  entertainment: { id: 'entertainment', type: 'submenu', label: 'Entertainment', icon: 'EditPen' },
+  plugins: { id: 'plugins', type: 'item', label: 'Plugins', icon: 'Setting', path: '/plugins', activePaths: ['/plugins'] },
   chat: { id: 'chat', type: 'item', label: 'Chat', icon: 'Document', path: '/chat', activePaths: ['/chat'] },
   navigator: { id: 'navigator', type: 'item', label: 'Navigator', icon: 'Setting', path: '/navigator', activePaths: ['/navigator'] },
   appLauncher: { id: 'appLauncher', type: 'item', label: 'App Launcher', icon: 'Setting', path: '/appLauncher', activePaths: ['/appLauncher'] },
@@ -440,9 +443,13 @@ export const topLevelMenuDefinitions = {
   author: { id: 'author', type: 'item', label: 'Author', icon: 'User', path: '/author', activePaths: ['/author'] },
   siteSettings: { id: 'siteSettings', type: 'item', label: 'Site Settings', icon: 'Setting', path: '/siteSettings', activePaths: ['/siteSettings'] },
   systemMonitor: { id: 'systemMonitor', type: 'item', label: '系统监控', icon: 'Monitor', path: '/systemMonitor', activePaths: ['/systemMonitor'] }
-}
+})
 
-export const submenuDefinitions = {
+export const submenuDefinitions = localizeData({
+  entertainment: {
+    calligraphy: { id: 'calligraphy', label: '书法学习', path: '/calligraphy', activePaths: ['/calligraphy'] },
+    sealCarving: { id: 'sealCarving', label: '篆刻学习', path: '/sealCarving', activePaths: ['/sealCarving'] }
+  },
   media: {
     ebooks: { id: 'ebooks', label: '电子书', path: '/ebooks', activePaths: ['/ebooks'] },
     video: { id: 'video', label: 'Video', path: '/video', activePaths: ['/video'] },
@@ -461,11 +468,12 @@ export const submenuDefinitions = {
     email: { id: 'email', label: 'Email', path: '/email', activePaths: ['/email'] },
     timetable: { id: 'timetable', label: '课表', path: '/timetable', activePaths: ['/timetable'] }
   }
-}
+})
 
-export const defaultTopLevelOrder = ['media', 'tools', 'chat', 'navigator', 'appLauncher', 'blog', 'guide', 'feedback', 'author', 'siteSettings', 'systemMonitor']
+export const defaultTopLevelOrder = ['media', 'tools', 'entertainment', 'plugins', 'chat', 'navigator', 'appLauncher', 'blog', 'guide', 'feedback', 'author', 'siteSettings', 'systemMonitor']
 
 export const defaultSubmenuOrders = {
+  entertainment: ['calligraphy', 'sealCarving'],
   media: ['video', 'document', 'music', 'ebooks', 'transfer', 'todoList'],
   tools: ['agent', 'qiMen', 'timer', 'calculator', 'decision', 'email', 'timetable', 'terminal']
 }

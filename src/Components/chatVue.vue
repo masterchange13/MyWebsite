@@ -2,8 +2,8 @@
   <div class="chat-layout">
     <el-card class="sidebar" shadow="always">
       <div class="sidebar-top">
-        <div class="title">联系人</div>
-        <el-input v-model="filter" size="small" placeholder="搜索用户" />
+        <div class="title">{{ $t("联系人") }}</div>
+        <el-input v-model="filter" size="small" :placeholder="$t(&quot;搜索用户&quot;)" />
       </div>
       <el-scrollbar class="user-list">
         <div
@@ -25,7 +25,7 @@
       <div class="window-header">
         <div class="peer">
           <img class="avatar clickable" :src="getAvatar(selectedUser)" @click.stop="toProfile(selectedUserId)" />
-          <div class="name">{{ selectedUser || '未选择' }}</div>
+          <div class="name">{{ selectedUser || $t("未选择") }}</div>
         </div>
       </div>
       <el-scrollbar class="messages" ref="scrollRef">
@@ -45,7 +45,7 @@
             type="button"
             @click="showSymbolPanel = !showSymbolPanel"
             :aria-expanded="showSymbolPanel"
-            title="表情符号"
+            :title="$t(&quot;表情符号&quot;)"
           >
             😊
           </button>
@@ -61,10 +61,10 @@
             </button>
           </div>
         </div>
-        <el-input v-model="message" type="textarea" :rows="2" placeholder="输入消息，按 Enter 发送（Shift+Enter 换行）" @keydown.enter.prevent="sendMessage" />
+        <el-input v-model="message" type="textarea" :rows="2" :placeholder="$t(&quot;输入消息，按 Enter 发送（Shift+Enter 换行）&quot;)" @keydown.enter.prevent="sendMessage" />
         <div class="actions">
-          <el-button type="primary" @click="sendMessage" :disabled="!selectedUser">发送</el-button>
-          <el-button @click="message = ''">清空</el-button>
+          <el-button type="primary" @click="sendMessage" :disabled="!selectedUser">{{ $t("发送") }}</el-button>
+          <el-button @click="message = ''">{{ $t("清空") }}</el-button>
         </div>
       </div>
     </el-card>
@@ -72,6 +72,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, onMounted, onUnmounted, nextTick, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useUserStore } from "@/stores/userStore";
@@ -110,7 +112,7 @@ const filteredUsers = computed(() => {
   const f = filter.value.trim().toLowerCase()
   return f ? users.value.filter(u => String(u.username || '').toLowerCase().includes(f)) : users.value
 })
-const getAvatar = (name) => `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(name || 'user')}`
+const getAvatar = (name) => users.value.find(user => user.username === name)?.avatar_url || '/default-avatar.svg'
 const chooseUser = async (user) => {
   selectedUser.value = user?.username || ''
   selectedUserId.value = String(user?.id ?? user?.user_id ?? '')
@@ -206,7 +208,7 @@ const getHistory = async () => {
     messages.value = list.map(item => normalizeMessage(item))
     await scrollToBottom()
   } catch (e) {
-    console.error('加载历史失败', e)
+    console.error(uiText("加载历史失败"), e)
   } finally {
     loadingHistory = false
   }

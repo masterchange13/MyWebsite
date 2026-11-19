@@ -1,36 +1,34 @@
 <template>
   <div class="add-form">
     <div class="form-header">
-      <div class="h-title">添加导航</div>
-      <div class="h-sub">填写网站名称、地址与封面图</div>
+      <div class="h-title">{{ $t("添加导航") }}</div>
+      <div class="h-sub">{{ $t("填写网站名称、地址与封面图") }}</div>
     </div>
     <div class="form-body">
       <div class="left">
         <el-form :model="website" label-width="100px">
-          <el-form-item label="Name" prop="name">
-            <el-input v-model="website.name" placeholder="如：GitHub" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;Name&quot;)" prop="name">
+            <el-input v-model="website.name" :placeholder="$t(&quot;如：GitHub&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
-          <el-form-item label="URL" prop="url">
-            <el-input v-model="website.url" placeholder="如：https://github.com" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;URL&quot;)" prop="url">
+            <el-input v-model="website.url" :placeholder="$t(&quot;如：https://github.com&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
-          <el-form-item label="Image" prop="img">
-            <el-input v-model="website.img" placeholder="图片链接，可留空自动生成" @keyup.enter="submitForm" />
+          <el-form-item :label="$t(&quot;Image&quot;)" prop="img">
+            <el-input v-model="website.img" :placeholder="$t(&quot;图片链接，可留空自动生成&quot;)" @keyup.enter="submitForm" />
           </el-form-item>
           <el-form-item>
-            <el-button @click="resetForm">Reset</el-button>
-            <el-button type="primary" @click="submitForm">Add</el-button>
+            <el-button @click="resetForm">{{ $t("Reset") }}</el-button>
+            <el-button type="primary" @click="submitForm">{{ $t("Add") }}</el-button>
           </el-form-item>
         </el-form>
       </div>
       <div class="right">
         <div class="preview-card">
-          <img :src="previewImg" class="preview-img" alt="预览" />
-          <div class="preview-name">{{ website.name || '网站名称' }}</div>
+          <img :src="previewImg" class="preview-img" :alt="$t(&quot;预览&quot;)" />
+          <div class="preview-name">{{ website.name || $t("网站名称") }}</div>
           <div class="preview-url">{{ website.url || 'https://example.com' }}</div>
         </div>
-        <div class="tips">
-          - Image 留空时将自动使用站点图标或随机封面
-        </div>
+        <div class="tips"> {{ $t("- Image 留空时将自动使用站点图标或随机封面") }} </div>
       </div>
     </div>
   </div>

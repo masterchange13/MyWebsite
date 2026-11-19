@@ -1,7 +1,7 @@
 <template>
   <div class="bg-gray-800 text-white rounded-2xl shadow-lg p-6 w-96 mx-auto">
     <div class="flex flex-col items-center">
-      <img :src="cover" alt="封面" class="rounded-xl mb-4 w-60 h-60 object-cover" />
+      <img :src="cover" :alt="$t(&quot;封面&quot;)" class="rounded-xl mb-4 w-60 h-60 object-cover" />
       <h2 class="text-xl font-semibold">{{ title }}</h2>
       <p class="text-gray-400">{{ artist }}</p>
 
@@ -31,13 +31,15 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, computed } from 'vue'
 
 const audio = ref(null)
 const isPlaying = ref(false)
 
-const title = '测试歌曲'
-const artist = '测试歌手'
+const title = uiText("测试歌曲")
+const artist = uiText("测试歌手")
 const cover = 'https://via.placeholder.com/300x300.png?text=封面'
 const audioSrc = '/audio/test.mp3' // 请放到 public/audio/test.mp3
 

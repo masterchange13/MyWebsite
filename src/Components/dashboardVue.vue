@@ -6,15 +6,16 @@
           <el-button class="menu-btn" text @click="showMenuDrawer = true">
             <el-icon><icon-menu /></el-icon>
           </el-button>
-          <h1 class="brand-title">{{ brandTitle }}</h1>
+          <h1 class="brand-title">{{ $t(brandTitle) }}</h1>
         </div>
         <div class="user-info">
-          <el-avatar class="avatar clickable" :size="40" src="https://api.dicebear.com/7.x/identicon/svg?seed=vue" @click="toProfile" />
-          <span class="username">Hello, {{ username }}</span>
-          <el-button v-if="stopwatchVisible" class="timer-pill stopwatch-pill" @click="toTimer">Stopwatch {{ stopwatchFormatted }}</el-button>
-          <el-button v-if="timerIsAlarmPlaying" type="danger" class="timer-stop" @click="stopTimerAlarm">停止提醒</el-button>
-          <el-button v-else-if="timerIsRunning" class="timer-pill" @click="toTimer">Timer {{ timerFormatted }}</el-button>
-          <el-button @click="logout" class="logout-button">Logout</el-button>
+          <LanguageSwitcher />
+          <el-avatar class="avatar clickable" :size="40" :src="userStore.user.avatarUrl || '/default-avatar.svg'" @click="toProfile" />
+          <span class="username">{{ $t("Hello,") }} {{ username }}</span>
+          <el-button v-if="pluginStore.canOpen('/timer') && stopwatchVisible" class="timer-pill stopwatch-pill" @click="toTimer">{{ $t("Stopwatch") }} {{ stopwatchFormatted }}</el-button>
+          <el-button v-if="pluginStore.canOpen('/timer') && timerIsAlarmPlaying" type="danger" class="timer-stop" @click="stopTimerAlarm">{{ $t("停止提醒") }}</el-button>
+          <el-button v-else-if="pluginStore.canOpen('/timer') && timerIsRunning" class="timer-pill" @click="toTimer">{{ $t("Timer") }} {{ timerFormatted }}</el-button>
+          <el-button @click="logout" class="logout-button">{{ $t("Logout") }}</el-button>
         </div>
       </div>
 
@@ -111,7 +112,7 @@
           <div class="title">{{ title }}</div>
           <div class="time">{{ currentTimeFormatted }} / {{ durationFormatted }}</div>
           <div class="track">
-            <AudioProgress :percent="progress" :disabled="!Number.isFinite(duration) || duration <= 0" label="底部播放器播放进度" @seek="seekProgress" />
+            <AudioProgress :percent="progress" :disabled="!Number.isFinite(duration) || duration <= 0" :label="$t(&quot;底部播放器播放进度&quot;)" @seek="seekProgress" />
           </div>
         </div>
         <div class="controls">
@@ -129,6 +130,8 @@
 </template>
 
 <script setup lang="ts">
+import { t as uiText } from '@/i18n'
+
 import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRouter, useRoute } from "vue-router";
@@ -140,9 +143,11 @@ import { userApi } from "@/api/userApi";
 import * as chatSocket from "@/websocket/chatSocket";
 import { playMessageSound, sendNotification, requestNotificationPermission } from "@/utils/notify";
 import { getOrderedTopLevelMenu } from "@/utils/siteSettings";
-import { Document, Menu as IconMenu, Location, Setting, User, Monitor } from "@element-plus/icons-vue";
+import { Document, Menu as IconMenu, Location, Setting, User, Monitor, EditPen } from "@element-plus/icons-vue";
 import AudioProgress from '@/Components/music/AudioProgress.vue';
 import { seekAudio } from '@/utils/audioSeek';
+import { usePluginStore } from '@/stores/pluginStore'
+import { installedMenu } from '@/utils/pluginAccess'
 
 const userStore = useUserStore();
 const websiteSettings = useWebsiteSettingsStore();
@@ -150,9 +155,10 @@ websiteSettings.normalizeOrders()
 const username = computed(() => userStore.getUsername());
 const router = useRouter();
 const route = useRoute();
-const brandTitle = computed(() => websiteSettings.siteTitle || 'Raspberrypi Console')
+const brandTitle = computed(() => websiteSettings.siteTitle || uiText("Raspberrypi Console"))
 
 const iconMap = {
+  EditPen,
   Document,
   IconMenu,
   Location,
@@ -162,7 +168,8 @@ const iconMap = {
 }
 
 const resolveIcon = (iconName: string) => iconMap[iconName as keyof typeof iconMap] || Setting
-const menuEntries = computed(() => getOrderedTopLevelMenu(websiteSettings.topLevelOrder, websiteSettings.submenuOrders))
+const pluginStore = usePluginStore()
+const menuEntries = computed(() => installedMenu(getOrderedTopLevelMenu(websiteSettings.topLevelOrder, websiteSettings.submenuOrders), pluginStore.permissions))
 
 const isPathActive = (activePaths: string[] = []) => activePaths.some((target) => route.path.startsWith(target))
 
@@ -217,14 +224,17 @@ function initGlobalChat() {
     const isNew = chatStore.addMessage(msg)
     if (isNew) {
       playMessageSound()
-      sendNotification(`${sender} 发来消息`, msg.data || '')
+      sendNotification(uiText("{0} 发来消息", [sender]), msg.data || '')
     }
   })
 }
 
 // 监听登录态变化：用户登录后立即连接 WebSocket
-watch(username, (newVal) => {
-  if (newVal) initGlobalChat()
+watch(username, async (newVal) => {
+  if (newVal) {
+    initGlobalChat()
+    try { const response = await userApi.getCurrentUser(); if (username.value === newVal) userStore.setAvatar(response.data?.avatar_url); } catch {}
+  }
 }, { immediate: true })
 
 const logout = async () => {
@@ -405,6 +415,7 @@ const updateIsMobile = () => {
 }
 .left {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 10px;
 }
@@ -673,12 +684,17 @@ const updateIsMobile = () => {
   }
   .top-bar {
     gap: 8px;
+    flex-wrap: wrap;
   }
   .left {
     gap: 6px;
+    width: 100%;
   }
   .user-info {
     gap: 6px;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .username {
     display: none;

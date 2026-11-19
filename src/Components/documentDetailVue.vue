@@ -10,7 +10,7 @@
         <div class="header-left">
           <el-button text @click="goBack" class="back-button">
             <el-icon><ArrowLeft /></el-icon>
-            <span>返回列表</span>
+            <span>{{ $t("返回列表") }}</span>
           </el-button>
           <div class="header-title-wrap">
             <div v-if="!isEditing" class="title">{{ articleTitle }}</div>
@@ -20,7 +20,7 @@
               class="title-edit-input"
               maxlength="80"
               show-word-limit
-              placeholder="请输入标题"
+              :placeholder="$t(&quot;请输入标题&quot;)"
             />
             <div class="author">
               <span class="author-dot"></span>
@@ -30,16 +30,14 @@
         </div>
         <div class="header-right">
           <span class="meta-chip">
-            <span class="chip-icon">📄</span> {{ wordCount }} 字
-          </span>
+            <span class="chip-icon">📄</span> {{ wordCount }} {{ $t("字") }} </span>
           <span class="meta-chip">
-            <span class="chip-icon">⏱️</span> {{ readingMinutes }} 分钟
-          </span>
+            <span class="chip-icon">⏱️</span> {{ readingMinutes }} {{ $t("分钟") }} </span>
           <span class="meta-chip" :class="{ 'chip-private': !isPublic }">
-            {{ isPublic ? '🌐 公开' : '🔒 私密' }}
+            {{ isPublic ? $t("🌐 公开") : $t("🔒 私密") }}
           </span>
           <span class="meta-chip" :class="{ 'chip-editable': isOwner }">
-            {{ isOwner ? '✏️ 可编辑' : '👁️ 仅查看' }}
+            {{ isOwner ? $t("✏️ 可编辑") : $t("👁️ 仅查看") }}
           </span>
         </div>
       </div>
@@ -49,22 +47,22 @@
         <div class="strip-item">
           <div class="strip-icon">📝</div>
           <div class="strip-info">
-            <div class="strip-label">标题完整度</div>
-            <div class="strip-value">{{ titleLength >= 6 ? '良好' : '建议补充' }}</div>
+            <div class="strip-label">{{ $t("标题完整度") }}</div>
+            <div class="strip-value">{{ titleLength >= 6 ? $t("良好") : $t("建议补充") }}</div>
           </div>
         </div>
         <div class="strip-item">
           <div class="strip-icon">📊</div>
           <div class="strip-info">
-            <div class="strip-label">正文完整度</div>
-            <div class="strip-value">{{ wordCount >= 120 ? '良好' : '可再丰富' }}</div>
+            <div class="strip-label">{{ $t("正文完整度") }}</div>
+            <div class="strip-value">{{ wordCount >= 120 ? $t("良好") : $t("可再丰富") }}</div>
           </div>
         </div>
         <div class="strip-item">
           <div class="strip-icon">🔧</div>
           <div class="strip-info">
-            <div class="strip-label">操作权限</div>
-            <div class="strip-value">{{ isEditing ? '编辑模式' : '预览模式' }}</div>
+            <div class="strip-label">{{ $t("操作权限") }}</div>
+            <div class="strip-value">{{ isEditing ? $t("编辑模式") : $t("预览模式") }}</div>
           </div>
         </div>
       </div>
@@ -72,25 +70,18 @@
       <!-- Editor Panel -->
       <div v-if="isEditing" class="editor-panel">
         <div class="editor-canvas">
-          <Toolbar class="editor-toolbar" :editor="editorRef" :defaultConfig="toolbarConfig" :mode="mode" />
-          <Editor
-            class="editor-body"
-            v-model="valueHtml"
-            :defaultConfig="editorConfig"
-            :mode="mode"
-            @onCreated="handleCreated"
-          />
+          <LocalizedRichEditor :key="locale" v-model="valueHtml" :toolbar-config="toolbarConfig" :editor-config="editorConfig" :mode="mode" @created="handleCreated" />
         </div>
         <div class="editor-actions" v-if="isOwner">
           <div class="privacy-control">
             <span class="privacy-icon">{{ isPublic ? '🌐' : '🔒' }}</span>
-            <span class="privacy-label">公开给别人看</span>
+            <span class="privacy-label">{{ $t("公开给别人看") }}</span>
             <el-switch v-model="isPublic" size="small" />
           </div>
           <div class="action-buttons">
-            <el-button @click="clearContent" :disabled="publishing">清空内容</el-button>
-            <el-button type="primary" :loading="publishing" @click="publish">发布文章</el-button>
-            <el-button type="danger" plain :loading="deleting" @click="removeDocument">删除文章</el-button>
+            <el-button @click="clearContent" :disabled="publishing">{{ $t("清空内容") }}</el-button>
+            <el-button type="primary" :loading="publishing" @click="publish">{{ $t("发布文章") }}</el-button>
+            <el-button type="danger" plain :loading="deleting" @click="removeDocument">{{ $t("删除文章") }}</el-button>
           </div>
         </div>
       </div>
@@ -104,14 +95,12 @@
           <div class="comments-header">
             <div class="comments-title">
               <span class="comments-icon">💬</span>
-              <span>评论</span>
+              <span>{{ $t("评论") }}</span>
               <span class="comments-count">{{ comments.length }}</span>
             </div>
           </div>
 
-          <div v-if="comments.length === 0" class="comments-empty">
-            暂无评论，来说点什么吧
-          </div>
+          <div v-if="comments.length === 0" class="comments-empty"> {{ $t("暂无评论，来说点什么吧") }} </div>
 
           <div v-else class="comments-list">
             <div v-for="c in comments" :key="c.id" class="comment-item">
@@ -125,7 +114,7 @@
                 </div>
                 <div class="comment-content">{{ c.content }}</div>
               </div>
-              <div v-if="isCommentOwner(c)" class="comment-delete" @click="deleteComment(c.id)" title="删除评论">
+              <div v-if="isCommentOwner(c)" class="comment-delete" @click="deleteComment(c.id)" :title="$t(&quot;删除评论&quot;)">
                 ✕
               </div>
             </div>
@@ -136,15 +125,13 @@
               v-model="commentText"
               type="textarea"
               :rows="2"
-              placeholder="写下你的评论..."
+              :placeholder="$t(&quot;写下你的评论...&quot;)"
               maxlength="500"
               show-word-limit
             />
             <div class="comment-actions">
-              <span class="comment-hint">以 {{ currentUsername }} 的身份评论</span>
-              <el-button type="primary" size="small" :loading="commentSubmitting" :disabled="!commentText.trim()" @click="submitComment">
-                发表评论
-              </el-button>
+              <span class="comment-hint">{{ $t("以") }} {{ currentUsername }} {{ $t("的身份评论") }}</span>
+              <el-button type="primary" size="small" :loading="commentSubmitting" :disabled="!commentText.trim()" @click="submitComment"> {{ $t("发表评论") }} </el-button>
             </div>
           </div>
         </div>
@@ -154,17 +141,20 @@
     <!-- Floating edit toggle -->
     <div class="edit-toggle" v-if="isOwner">
       <el-button @click="isEditing = !isEditing" class="toggle-btn">
-        <span v-if="isEditing">👁️ 预览文章</span>
-        <span v-else>✏️ 编辑文章</span>
+        <span v-if="isEditing">{{ $t("👁️ 预览文章") }}</span>
+        <span v-else>{{ $t("✏️ 编辑文章") }}</span>
       </el-button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import '@wangeditor/editor/dist/css/style.css'
-import { onBeforeUnmount, ref, shallowRef, onMounted, computed } from 'vue'
-import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import { ref, shallowRef, onMounted, computed } from 'vue'
+import LocalizedRichEditor from './LocalizedRichEditor.vue'
+import { locale } from '@/i18n'
 import { documentApi } from '@/api/documentApi'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
@@ -178,8 +168,8 @@ const userStore = useUserStore()
 
 const id = route.params.id
 
-const articleTitle = ref('文章标题加载中...')
-const articleAuthor = ref('未知作者')
+const articleTitle = ref(uiText("文章标题加载中..."))
+const articleAuthor = ref(uiText("未知作者"))
 const isPublic = ref(true)
 
 const editorRef = shallowRef()
@@ -190,7 +180,7 @@ const deleting = ref(false)
 
 const renderedContent = computed(() => {
   const content = valueHtml.value
-  if (!content) return '<p style="color:#7a9aaa;text-align:center;padding:60px 0;">这篇文章还没有内容</p>'
+  if (!content) return uiText("<p style=\"color:#7a9aaa;text-align:center;padding:60px 0;\">这篇文章还没有内容</p>")
   return marked.parse(content)
 })
 const plainText = computed(() => {
@@ -215,15 +205,15 @@ onMounted(async () => {
     const res = await documentApi.detail(id)
     if (res.code === 200) {
       valueHtml.value = res.data.content || ''
-      articleTitle.value = res.data.title || '未命名文章'
-      articleAuthor.value = res.data.author || '匿名'
+      articleTitle.value = res.data.title || uiText("未命名文章")
+      articleAuthor.value = res.data.author || uiText("匿名")
       isPublic.value = res.data.is_public !== false
       if (!isOwner.value) {
         isEditing.value = false
       }
       loadComments()
     } else {
-      ElMessage.error(res.message || '请求错误')
+      ElMessage.error(res.message || uiText("请求错误"))
       if (res.code === 403) {
         router.push({ name: 'getDocument' })
       }
@@ -232,27 +222,24 @@ onMounted(async () => {
     const status = error?.response?.status
     const message = error?.response?.data?.message
     if (status === 403) {
-      ElMessage.warning(message || '该文章仅作者可见')
+      ElMessage.warning(message || uiText("该文章仅作者可见"))
       router.push({ name: 'getDocument' })
       return
     }
-    ElMessage.error('获取文章失败，请稍后再试')
+    ElMessage.error(uiText("获取文章失败，请稍后再试"))
     console.error(error)
   }
 })
 
 const toolbarConfig = {}
-const editorConfig = { placeholder: '请输入内容...' }
+const editorConfig = { get placeholder() { return uiText("请输入内容...") } }
 const mode = 'default'
 
 const handleCreated = (editor) => {
   editorRef.value = editor
 }
 
-onBeforeUnmount(() => {
-  const editor = editorRef.value
-  if (editor) editor.destroy()
-})
+
 
 const clearContent = () => {
   valueHtml.value = '<p></p>'
@@ -260,38 +247,38 @@ const clearContent = () => {
 
 const publish = async () => {
   if (!isOwner.value) {
-    ElMessage.warning('你只有查看权限，无法发布该文章')
+    ElMessage.warning(uiText("你只有查看权限，无法发布该文章"))
     return
   }
   if (publishing.value) return
   const title = String(articleTitle.value || '').trim()
 
   if (!title) {
-    ElMessage.warning('标题不能为空')
+    ElMessage.warning(uiText("标题不能为空"))
     return
   }
   const contentText = String(valueHtml.value || '').replace(/<[^>]+>/g, '').trim()
   if (!contentText) {
-    ElMessage.warning('内容为空，无法发布')
+    ElMessage.warning(uiText("内容为空，无法发布"))
     return
   }
   try {
     publishing.value = true
-    const author = String(currentUsername.value || articleAuthor.value || '匿名').trim()
+    const author = String(currentUsername.value || articleAuthor.value || uiText("匿名")).trim()
     const payload = { author, title, content: valueHtml.value, is_public: isPublic.value }
     if (id !== undefined && id !== null && String(id).trim() !== '') {
       payload.id = id
     }
     const res = await documentApi.publish(payload)
     if (res.code === 200) {
-      ElMessage.success(res.message || '发布成功')
+      ElMessage.success(res.message || uiText("发布成功"))
       router.push({ name: 'documentDetail', params: { id } })
       isEditing.value = false
     } else {
-      ElMessage.error(res.message || '发布失败')
+      ElMessage.error(res.message || uiText("发布失败"))
     }
   } catch (error) {
-    ElMessage.error('发布失败，请稍后再试')
+    ElMessage.error(uiText("发布失败，请稍后再试"))
     console.error(error)
   } finally {
     publishing.value = false
@@ -300,16 +287,16 @@ const publish = async () => {
 
 const removeDocument = async () => {
   if (!isOwner.value) {
-    ElMessage.warning('你只有查看权限，无法删除该文章')
+    ElMessage.warning(uiText("你只有查看权限，无法删除该文章"))
     return
   }
   try {
     await ElMessageBox.confirm(
-      '删除后不可恢复，确定删除这篇文章吗？',
-      '删除确认',
+      uiText("删除后不可恢复，确定删除这篇文章吗？"),
+      uiText("删除确认"),
       {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
+        confirmButtonText: uiText("确定删除"),
+        cancelButtonText: uiText("取消"),
         type: 'warning'
       }
     )
@@ -320,13 +307,13 @@ const removeDocument = async () => {
     deleting.value = true
     const res = await documentApi.remove(id)
     if (res.code === 200) {
-      ElMessage.success(res.message || '删除成功')
+      ElMessage.success(res.message || uiText("删除成功"))
       router.push({ name: 'getDocument' })
     } else {
-      ElMessage.error(res.message || '删除失败')
+      ElMessage.error(res.message || uiText("删除失败"))
     }
   } catch (error) {
-    ElMessage.error('删除失败，请稍后再试')
+    ElMessage.error(uiText("删除失败，请稍后再试"))
     console.error(error)
   } finally {
     deleting.value = false
@@ -349,7 +336,7 @@ const loadComments = async () => {
       comments.value = res.data || []
     }
   } catch (e) {
-    console.error('加载评论失败', e)
+    console.error(uiText("加载评论失败"), e)
   }
 }
 
@@ -367,10 +354,10 @@ const submitComment = async () => {
       commentText.value = ''
       await loadComments()
     } else {
-      ElMessage.error(res.message || '评论失败')
+      ElMessage.error(res.message || uiText("评论失败"))
     }
   } catch (e) {
-    ElMessage.error('评论失败，请稍后再试')
+    ElMessage.error(uiText("评论失败，请稍后再试"))
   } finally {
     commentSubmitting.value = false
   }
@@ -378,9 +365,9 @@ const submitComment = async () => {
 
 const deleteComment = async (commentId) => {
   try {
-    await ElMessageBox.confirm('确定删除这条评论吗？', '删除确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
+    await ElMessageBox.confirm(uiText("确定删除这条评论吗？"), uiText("删除确认"), {
+      confirmButtonText: uiText("确定"),
+      cancelButtonText: uiText("取消"),
       type: 'warning',
     })
   } catch {
@@ -389,13 +376,13 @@ const deleteComment = async (commentId) => {
   try {
     const res = await documentApi.deleteComment(commentId)
     if (res.code === 200) {
-      ElMessage.success('已删除')
+      ElMessage.success(uiText("已删除"))
       await loadComments()
     } else {
-      ElMessage.error(res.message || '删除失败')
+      ElMessage.error(res.message || uiText("删除失败"))
     }
   } catch (e) {
-    ElMessage.error('删除失败，请稍后再试')
+    ElMessage.error(uiText("删除失败，请稍后再试"))
   }
 }
 
@@ -617,10 +604,10 @@ const formatCommentTime = (s) => {
   overflow: hidden;
   background: rgba(10, 15, 34, 0.6);
 }
-.editor-toolbar {
+:deep(.editor-toolbar) {
   border-bottom: 1px solid rgba(0, 255, 255, 0.14);
 }
-.editor-body {
+:deep(.editor-body) {
   height: 520px;
   overflow-y: auto;
 }
@@ -1013,7 +1000,7 @@ const formatCommentTime = (s) => {
     right: 16px;
     bottom: calc(76px + env(safe-area-inset-bottom)); /* 避开全局 mini-player 底栏 */
   }
-  .editor-body {
+  :deep(.editor-body) {
     height: 320px; /* 520px → 320px，减少移动端滚动距离 */
   }
   .toggle-btn {

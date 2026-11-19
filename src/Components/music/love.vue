@@ -3,8 +3,8 @@
         <div class="list-box">
             <div class="empty-state" v-if="favoriteList.length === 0">
                 <div class="empty-icon">❤️</div>
-                <div class="empty-text">暂无收藏歌曲</div>
-                <div class="empty-subtext">去发现喜欢的音乐吧</div>
+                <div class="empty-text">{{ $t("暂无收藏歌曲") }}</div>
+                <div class="empty-subtext">{{ $t("去发现喜欢的音乐吧") }}</div>
             </div>
             <div class="list" v-for="(item, index) in favoriteList" :key="item.id" @click="PlayThisMusic(index)">
                 <div class="song-index">{{ index + 1 }}</div>

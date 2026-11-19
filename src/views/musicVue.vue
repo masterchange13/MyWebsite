@@ -31,10 +31,10 @@
                 <img class="audioCover" :src="songInfo.cover" alt="" />
             </div>
             <div class="play-icon-container">
-                <img class="play-icon" src="../assets/arrow_01.png" alt="上一曲" @click="prevSong"/>
-                <img v-show="!playing" @click="playMusic" class="play-icon" src="../assets/play_01.png" alt="播放" />
-                <img v-show="playing" @click="playMusic" class="play-icon" src="../assets/play_02.png" alt="暂停" />
-                <img class="play-icon" src="../assets/arrow_02.png" alt="下一曲" @click="nextSong"/>
+                <img class="play-icon" src="../assets/arrow_01.png" :alt="$t(&quot;上一曲&quot;)" @click="prevSong"/>
+                <img v-show="!playing" @click="playMusic" class="play-icon" src="../assets/play_01.png" :alt="$t(&quot;播放&quot;)" />
+                <img v-show="playing" @click="playMusic" class="play-icon" src="../assets/play_02.png" :alt="$t(&quot;暂停&quot;)" />
+                <img class="play-icon" src="../assets/arrow_02.png" :alt="$t(&quot;下一曲&quot;)" @click="nextSong"/>
             </div>
             <div class="music-speed">
                 <div class="name-time">
@@ -42,17 +42,17 @@
                     <div>{{ currentTime }}/{{ audioTime }}</div>
                 </div>
                 <div class="process-container">
-                    <AudioProgress :percent="audioProgressPercent" :disabled="audioDuration <= 0" label="音乐播放进度" @seek="seekProgress" />
+                    <AudioProgress :percent="audioProgressPercent" :disabled="audioDuration <= 0" :label="$t(&quot;音乐播放进度&quot;)" @seek="seekProgress" />
                 </div>
             </div>
             <div class="action-container">
                 <el-dropdown>
-                    <span class="el-dropdown-link"> 模式 </span>
+                    <span class="el-dropdown-link"> {{ $t("模式") }} </span>
                     <template #dropdown>
                         <el-dropdown-menu>
-                            <el-dropdown-item>列表循环</el-dropdown-item>
-                            <el-dropdown-item>随机播放</el-dropdown-item>
-                            <el-dropdown-item>单曲循环</el-dropdown-item>
+                            <el-dropdown-item>{{ $t("列表循环") }}</el-dropdown-item>
+                            <el-dropdown-item>{{ $t("随机播放") }}</el-dropdown-item>
+                            <el-dropdown-item>{{ $t("单曲循环") }}</el-dropdown-item>
                         </el-dropdown-menu>
                     </template>
                 </el-dropdown>
@@ -65,6 +65,8 @@
 </template>
 
 <script setup>
+import { t as uiText } from '@/i18n'
+
 import { ref, reactive, onMounted, computed, toRefs, nextTick } from "vue";
 import Playing from "@/Components/music/playing.vue";
 import Search from "@/Components/music/search.vue";
@@ -84,7 +86,7 @@ const audioRef = ref(null);
 /* 状态 */
 const state = reactive({
   backgroundUrl: "",
-  menuList: ["正在播放", "推荐", "搜索", "播放历史", "我的", "收藏"],
+  menuList: [uiText("正在播放"), uiText("推荐"), uiText("搜索"), uiText("播放历史"), uiText("我的"), uiText("收藏")],
   activeIndex: 0,
   playing: false,
   playIndex: 0,
