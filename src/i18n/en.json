@@ -1323,5 +1323,8 @@
   "欢迎": "Welcome",
   "暂无": "None",
   "是": "Yes",
-  "否": "No"
+  "否": "No",
+  "暂时无法验证登录状态，请检查网络或后端服务后重试。": "Unable to verify your session. Check your network or backend service and try again.",
+  "请先登录，登录后将返回刚才的页面。": "Sign in to continue. You will return to the page you requested.",
+  "请填写有效的用户名。": "Enter a valid username."
 }

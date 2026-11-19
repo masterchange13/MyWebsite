@@ -118,13 +118,15 @@
 import { t as uiText } from '@/i18n'
 
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
+import { safeReturnPath } from '@/utils/authGuard'
 import { userApi } from '@/api/userApi'
 import { getErrorMessage } from '@/utils/requestError'
 import { ElMessage } from 'element-plus'
 import { computed } from 'vue'
 
 const router = useRouter()
+const route = useRoute()
 
 const formRef = ref()
 const loading = ref(false)
@@ -147,8 +149,8 @@ const rules = {
         if (!v) return cb()
         if (v.length < 3) return cb(new Error(uiText("用户名至少3个字符")))
         try {
-          const r = await userApi.getUserDetail({ username: v })
-          const exists = (r?.data ?? r)?.username
+          const r = await userApi.checkUsername(v)
+          const exists = r?.data?.exists
           if (exists) return cb(new Error(uiText("用户名已存在")))
         } catch {}
         cb()
@@ -208,7 +210,7 @@ const submitRegister = () => {
       .then((res) => {
         if (res.success ?? res.code === 200) {
           ElMessage.success(res.message || res.msg || uiText("注册成功，请登录"))
-          router.push('/')
+          toLogin()
         } else {
           ElMessage.error(getErrorMessage({ response: { data: res }, config: { url: '/users/register/' } }, uiText("注册未成功，请检查填写的信息。")))
         }
@@ -222,7 +224,7 @@ const submitRegister = () => {
   })
 }
 
-const toLogin = () => router.push('/')
+const toLogin = () => router.push({ path: '/', query: { redirect: safeReturnPath(route.query.redirect) } })
 </script>
 
 <style scoped>

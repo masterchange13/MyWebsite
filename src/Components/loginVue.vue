@@ -51,6 +51,8 @@
           </div>
         </div>
         <div class="panel-title">{{ $t("账号登录") }}</div>
+        <p v-if="route.query.auth === 'unavailable'" role="alert">{{ $t('暂时无法验证登录状态，请检查网络或后端服务后重试。') }}</p>
+        <p v-else-if="route.query.redirect" role="status">{{ $t('请先登录，登录后将返回刚才的页面。') }}</p>
         <el-form :model="form" :rules="rules" ref="formRef" label-width="96px" class="login-form">
           <el-row :gutter="12">
             <el-col :span="24">
@@ -123,7 +125,8 @@
 import { t as uiText } from '@/i18n'
 
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
+import { safeReturnPath } from '@/utils/authGuard'
 import { useUserStore } from '@/stores/userStore'
 import { useWebsiteSettingsStore } from '@/stores/websiteSettingsStore'
 import { useLanguageStore } from '@/stores/languageStore'
@@ -133,6 +136,7 @@ import { getErrorMessage } from '@/utils/requestError'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const websiteSettings = useWebsiteSettingsStore()
 
@@ -227,7 +231,7 @@ const submitLogin = () => {
           } else {
             try { localStorage.removeItem('remember_username') } catch {}
           }
-          router.push('/navigator')
+          await router.replace(safeReturnPath(route.query.redirect))
           ElMessage.success(uiText("登录成功"))
         } else {
           ElMessage.error(getErrorMessage({ response: { data: res }, config: { url: '/users/login/' } }, uiText("登录未成功，请检查填写的信息。")))
@@ -242,7 +246,7 @@ const submitLogin = () => {
   })
 }
 
-const toRegister = () => router.push('/register')
+const toRegister = () => router.push({ path: '/register', query: { redirect: safeReturnPath(route.query.redirect) } })
 
 onMounted(() => {
   window.addEventListener('mousemove', handleMouseMove, { passive: true })

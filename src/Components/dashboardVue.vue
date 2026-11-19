@@ -246,6 +246,8 @@ const logout = async () => {
   // 清除前端用户状态
   userStore.setUsername('');
   userStore.setUser('', 0);
+  timerStore.reset();
+  timerStore.resetStopwatch();
   router.push("/");
 };
 
@@ -334,6 +336,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  chatSocket.close()
+  chatStore.stopOnlineSync()
   window.removeEventListener('resize', updateIsMobile)
   window.removeEventListener("global-player-song", handleGlobalPlayerSong)
   if (!audioRef.value) return

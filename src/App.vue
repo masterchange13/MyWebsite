@@ -16,6 +16,8 @@
 import { computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { builtinForPath } from '@/utils/pluginAccess'
+import { verifySession } from '@/route'
+import { isPublicPage } from '@/utils/authGuard'
 import { useWebsiteSettingsStore } from '@/stores/websiteSettingsStore'
 import { useUserStore } from '@/stores/userStore'
 import { useLanguageStore } from '@/stores/languageStore'
@@ -34,12 +36,27 @@ const componentLocale = computed(() => locale.value === 'en' ? en : zhCn)
 watch(() => userStore.user.name, () => languageStore.load(), { immediate: true })
 watch(() => userStore.user.name, username => { pluginStore.reset(username); if (username) pluginStore.refresh().catch(() => {}) }, { immediate: true })
 
+let sessionTimer
 onMounted(async () => {
   window.addEventListener('focus', syncPluginAccess)
+  window.addEventListener('pageshow', checkSession)
+  sessionTimer = window.setInterval(checkSession, 30000)
   await websiteSettings.loadSettings()
 })
-onUnmounted(() => window.removeEventListener('focus', syncPluginAccess))
+onUnmounted(() => { window.removeEventListener('focus', syncPluginAccess); window.removeEventListener('pageshow', checkSession); window.clearInterval(sessionTimer) })
+let checkingSession = false
+async function checkSession() {
+  if (isPublicPage(route.path) || checkingSession) return true
+  checkingSession = true
+  const path = route.fullPath
+  try {
+    const result = await verifySession({ path: route.path, fullPath: path })
+    if (result !== true && route.fullPath === path) { await router.replace(result); return false }
+    return result === true
+  } finally { checkingSession = false }
+}
 async function syncPluginAccess() {
+  if (!await checkSession()) return
   if (!userStore.user.name) return
   try { await pluginStore.refresh() } catch { return }
   if (builtinForPath(route.path) && !pluginStore.canOpen(route.path)) router.replace({ path: '/plugins', query: { required: builtinForPath(route.path) } })

@@ -8,6 +8,11 @@ import piniaPersist from 'pinia-plugin-persistedstate'
 import request from '@/utils/request'
 import { t } from '@/i18n'
 import LanguageSwitcher from '@/Components/LanguageSwitcher.vue'
+import { onSessionExpired } from '@/utils/authEvents'
+import { isPublicPage, loginLocation } from '@/utils/authGuard'
+import { useUserStore } from '@/stores/userStore'
+import { usePluginStore } from '@/stores/pluginStore'
+import { useTimerStore } from '@/stores/timerStore'
 
 const app = createApp(App);
 app.config.globalProperties.$t = t
@@ -16,6 +21,15 @@ app.component('LanguageSwitcher', LanguageSwitcher)
 const pinia = createPinia();
 pinia.use(piniaPersist);
 app.use(pinia);
+onSessionExpired(() => {
+  const current = router.currentRoute.value
+  if (isPublicPage(current.path)) return
+  useUserStore(pinia).setUser('', 0)
+  usePluginStore(pinia).reset()
+  useTimerStore(pinia).reset()
+  useTimerStore(pinia).resetStopwatch()
+  router.replace(loginLocation(current.fullPath))
+})
 
 app.use(router);
 app.use(elementPlus);

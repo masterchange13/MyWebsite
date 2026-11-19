@@ -74,6 +74,8 @@ daphne -b 0.0.0.0 -p 8083 MyWebsiteBackend.asgi:application
 
 ### 本地开发的 CSRF 与代理
 
+登录拦截：只有登录页、注册页可以直接访问。进入其他页面前会向 `/users/me/` 验证服务器会话，本地缓存的用户名不作为登录凭证。登录后返回原页面；会话失效、接口返回 401、窗口重新获得焦点或每 30 秒检查发现失效时会返回登录页。后端统一保护功能接口和媒体下载；登录页外观、语言、CSRF 及仅返回是否占用的用户名查重接口保留公开访问。Django 管理后台仍使用自身的登录系统。
+
 `npm run dev` 默认访问 `http://localhost`，代理到 `http://localhost:8084`（可用 `VITE_API_TARGET` 覆盖）。Vite 必须保留浏览器的 Host：`changeOrigin: false`，让 Django 收到的 Host 与浏览器 Origin 一致，端口也需一致。修改 Vite 配置后重启开发服务器。
 
 部署到 Nginx 时，API 与 WebSocket 代理使用 `proxy_set_header Host $http_host;` 保留外部访问端口，并由可信代理正确传递 `X-Forwarded-Proto`。真正的跨来源部署需通过后端 `DJANGO_PUBLIC_ORIGINS` 配置完整来源（协议、域名和端口）。来源不匹配与令牌缺失会分别提示；不要禁用 CSRF 校验来解决代理问题。

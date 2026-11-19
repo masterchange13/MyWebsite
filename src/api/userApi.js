@@ -14,8 +14,8 @@ const register = ({ username, password, email }) => {
   return request.post('/users/register/', { username, password, email }, { silentError: true })
 }
 
-const getCurrentUser = () => {
-  return request.get('/users/me/')
+const getCurrentUser = (options = {}) => {
+  return request.get('/users/me/', options)
 }
 
 const getUserDetail = ({ id, username } = {}) => {
@@ -38,6 +38,7 @@ export const userApi = {
   register,
   getCurrentUser,
   getUserDetail,
+  checkUsername: (username) => request.get('/users/check-username/', { params: { username }, silentError: true }),
   updateUser,
   uploadAvatar: (file) => { const data = new FormData(); data.append('avatar', file); return request.post('/users/avatar/', data); },
   removeAvatar: () => request.delete('/users/avatar/'),

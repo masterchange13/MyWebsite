@@ -1,6 +1,10 @@
 import  { createRouter, createWebHashHistory} from 'vue-router'
 import { usePluginStore } from '@/stores/pluginStore'
 import { builtinForPath } from '@/utils/pluginAccess'
+import { userApi } from '@/api/userApi'
+import { useUserStore } from '@/stores/userStore'
+import { createSessionGuard } from '@/utils/authGuard'
+import { useTimerStore } from '@/stores/timerStore'
 
 const routes = [
     {
@@ -170,6 +174,12 @@ const router = createRouter({
     routes
 })
 
+export const verifySession = createSessionGuard({
+    fetchUser: () => userApi.getCurrentUser({ silentError: true, showLoading: false, skipAuthRedirect: true }),
+    acceptUser: user => { const store = useUserStore(); if (store.user.name !== user.username) store.setUsername(user.username); store.setAvatar(user.avatar_url) },
+    clearUser: () => { useUserStore().setUser('', 0); usePluginStore().reset(); useTimerStore().reset(); useTimerStore().resetStopwatch() },
+})
+router.beforeEach(verifySession)
 router.beforeEach(async to => {
     const target = builtinForPath(to.path)
     if (!target) return true

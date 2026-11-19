@@ -28,3 +28,10 @@ test('auth requests delegate business error messages to their forms', async () =
   assert.equal(calls[0].silentError, true)
   assert.equal(calls[1].silentError, true)
 })
+
+test('public registration lookup only requests username availability', async () => {
+  const { api, calls } = apiFixture()
+  await api.checkUsername('new-reader')
+  assert.equal(calls[0].url, '/users/check-username/')
+  assert.deepEqual(calls[0].params, { username: 'new-reader' })
+})
