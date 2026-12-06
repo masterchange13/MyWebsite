@@ -100,7 +100,7 @@ import axios from 'axios'
 import { ElMessage, ElLoading } from 'element-plus'
 import { getErrorMessage } from './requestError'
 import { translateServerMessage } from '@/i18n'
-import { notifySessionExpired } from './authEvents'
+import { notifySessionExpired, notifyManagementDenied } from './authEvents'
 
 let loadingInstance
 let loadingCount = 0
@@ -215,6 +215,7 @@ request.interceptors.response.use(
   error => {
     closeLoading(error.config)
     if (error.response?.status === 401 && !error.config?.skipAuthRedirect) notifySessionExpired()
+    if (error.response?.status === 403 && error.response?.data?.error === 'advanced_required') notifyManagementDenied()
     if (error.response?.data && typeof error.response.data === 'object') {
       for (const key of ['message', 'msg']) error.response.data[key] = translateServerMessage(error.response.data[key])
     }

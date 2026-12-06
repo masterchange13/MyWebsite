@@ -50,7 +50,7 @@ async function checkSession() {
   checkingSession = true
   const path = route.fullPath
   try {
-    const result = await verifySession({ path: route.path, fullPath: path })
+    const result = await verifySession({ path: route.path, fullPath: path, meta: route.meta })
     if (result !== true && route.fullPath === path) { await router.replace(result); return false }
     return result === true
   } finally { checkingSession = false }

@@ -8,7 +8,7 @@ import piniaPersist from 'pinia-plugin-persistedstate'
 import request from '@/utils/request'
 import { t } from '@/i18n'
 import LanguageSwitcher from '@/Components/LanguageSwitcher.vue'
-import { onSessionExpired } from '@/utils/authEvents'
+import { onSessionExpired, onManagementDenied } from '@/utils/authEvents'
 import { isPublicPage, loginLocation } from '@/utils/authGuard'
 import { useUserStore } from '@/stores/userStore'
 import { usePluginStore } from '@/stores/pluginStore'
@@ -21,6 +21,13 @@ app.component('LanguageSwitcher', LanguageSwitcher)
 const pinia = createPinia();
 pinia.use(piniaPersist);
 app.use(pinia);
+onManagementDenied(() => {
+  useUserStore(pinia).setAdvanced(false)
+  const path = router.currentRoute.value.path
+  if (((path === '/manage' || path.startsWith('/manage/')) && path !== '/manage/login') || path === '/siteSettings') {
+    router.replace({ path: '/manage/login', query: { denied: '1' } })
+  }
+})
 onSessionExpired(() => {
   const current = router.currentRoute.value
   if (isPublicPage(current.path)) return

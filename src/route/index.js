@@ -7,6 +7,15 @@ import { createSessionGuard } from '@/utils/authGuard'
 import { useTimerStore } from '@/stores/timerStore'
 
 const routes = [
+    { path: '/manage/login', name: 'managementLogin', component: () => import('@/Components/management/AdminLogin.vue') },
+    {
+        path: '/manage', component: () => import('@/Components/management/AdminShell.vue'), meta: { requiresAdvanced: true },
+        children: [
+            { path: '', component: () => import('@/Components/management/AdminOverview.vue') },
+            { path: 'settings', component: () => import('@/Components/siteSettingsVue.vue') },
+            { path: ':resource(users|plugins|documents|comments|feedback|audit)', component: () => import('@/Components/management/AdminRecords.vue') },
+        ]
+    },
     {
         path: '/',
         name: 'login',
@@ -153,6 +162,7 @@ const routes = [
             {
                 path: '/siteSettings',
                 name: 'siteSettings',
+                meta: { requiresAdvanced: true },
                 component: () => import('@/Components/siteSettingsVue.vue')
             },
             {
@@ -176,7 +186,7 @@ const router = createRouter({
 
 export const verifySession = createSessionGuard({
     fetchUser: () => userApi.getCurrentUser({ silentError: true, showLoading: false, skipAuthRedirect: true }),
-    acceptUser: user => { const store = useUserStore(); if (store.user.name !== user.username) store.setUsername(user.username); store.setAvatar(user.avatar_url) },
+    acceptUser: user => { const store = useUserStore(); if (store.user.name !== user.username) store.setUsername(user.username); store.setAvatar(user.avatar_url); store.setAdvanced(user.is_advanced) },
     clearUser: () => { useUserStore().setUser('', 0); usePluginStore().reset(); useTimerStore().reset(); useTimerStore().resetStopwatch() },
 })
 router.beforeEach(verifySession)

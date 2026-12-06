@@ -1,4 +1,4 @@
-const publicPaths = new Set(['/', '/register'])
+const publicPaths = new Set(['/', '/register', '/manage/login'])
 export const isPublicPage = path => publicPaths.has(path)
 
 export function safeReturnPath(value) {
@@ -7,7 +7,8 @@ export function safeReturnPath(value) {
   return isPublicPage(pathname) ? '/navigator' : value
 }
 export function loginLocation(path, unavailable = false) {
-  return { path: '/', query: { redirect: safeReturnPath(path), ...(unavailable ? { auth: 'unavailable' } : {}) }, replace: true }
+  const management = typeof path === 'string' && (path === '/manage' || path.startsWith('/manage/'))
+  return { path: management ? '/manage/login' : '/', query: { redirect: safeReturnPath(path), ...(unavailable ? { auth: 'unavailable' } : {}) }, replace: true }
 }
 
 export function createSessionGuard({ fetchUser, acceptUser, clearUser }) {
@@ -17,6 +18,7 @@ export function createSessionGuard({ fetchUser, acceptUser, clearUser }) {
       const response = await fetchUser()
       if (response?.code === 200 && response.data?.username) {
         acceptUser(response.data)
+        if (to.meta?.requiresAdvanced && response.data.is_advanced !== true) return { path: '/manage/login', query: { denied: '1' }, replace: true }
         return true
       }
       clearUser()

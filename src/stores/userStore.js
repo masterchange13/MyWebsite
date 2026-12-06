@@ -5,12 +5,15 @@ export const useUserStore = defineStore('user', {
         user: {
             name: localStorage.getItem('username') || '',  // ✅ 这里初始化
             age: Number(localStorage.getItem('age')) || 0,
-            avatarUrl: ''
+            avatarUrl: '',
+            isAdvanced: false
         }
     }),
     actions: {
+        setAdvanced(value) { this.user.isAdvanced = value === true; },
         setAvatar(url) { this.user.avatarUrl = url || ''; },
         setUser(name, age) {
+            if (this.user.name !== name || !name) this.user.isAdvanced = false;
             if (this.user.name !== name || !name) this.user.avatarUrl = '';
             this.user.name = name;
             this.user.age = age;
@@ -21,6 +24,7 @@ export const useUserStore = defineStore('user', {
             return this.user.name;
         },
         setUsername(name) {
+            if (this.user.name !== name || !name) this.user.isAdvanced = false;
             if (this.user.name !== name || !name) this.user.avatarUrl = '';
             this.user.name = name;
             localStorage.setItem('username', name);

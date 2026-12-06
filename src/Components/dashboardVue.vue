@@ -10,6 +10,7 @@
         </div>
         <div class="user-info">
           <LanguageSwitcher />
+          <el-button v-if="userStore.user.isAdvanced" type="primary" plain @click="router.push('/manage')">{{ $t('管理后台') }}</el-button>
           <el-avatar class="avatar clickable" :size="40" :src="userStore.user.avatarUrl || '/default-avatar.svg'" @click="toProfile" />
           <span class="username">{{ $t("Hello,") }} {{ username }}</span>
           <el-button v-if="pluginStore.canOpen('/timer') && stopwatchVisible" class="timer-pill stopwatch-pill" @click="toTimer">{{ $t("Stopwatch") }} {{ stopwatchFormatted }}</el-button>
@@ -169,7 +170,14 @@ const iconMap = {
 
 const resolveIcon = (iconName: string) => iconMap[iconName as keyof typeof iconMap] || Setting
 const pluginStore = usePluginStore()
-const menuEntries = computed(() => installedMenu(getOrderedTopLevelMenu(websiteSettings.topLevelOrder, websiteSettings.submenuOrders), pluginStore.permissions))
+const menuEntries = computed(() => {
+  const entries = installedMenu(getOrderedTopLevelMenu(websiteSettings.topLevelOrder, websiteSettings.submenuOrders), pluginStore.permissions)
+    .filter(entry => entry.id !== 'siteSettings' || userStore.user.isAdvanced)
+  if (userStore.user.isAdvanced) {
+    entries.unshift({ id: 'management', type: 'item', label: uiText('管理后台'), icon: 'Setting', path: '/manage', activePaths: ['/manage'] })
+  }
+  return entries
+})
 
 const isPathActive = (activePaths: string[] = []) => activePaths.some((target) => route.path.startsWith(target))
 
