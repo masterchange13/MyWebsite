@@ -144,7 +144,7 @@ import { userApi } from "@/api/userApi";
 import * as chatSocket from "@/websocket/chatSocket";
 import { playMessageSound, sendNotification, requestNotificationPermission } from "@/utils/notify";
 import { getOrderedTopLevelMenu } from "@/utils/siteSettings";
-import { Document, Menu as IconMenu, Location, Setting, User, Monitor, EditPen } from "@element-plus/icons-vue";
+import { Document, Menu as IconMenu, Location, Setting, User, Monitor, EditPen, Reading } from "@element-plus/icons-vue";
 import AudioProgress from '@/Components/music/AudioProgress.vue';
 import { seekAudio } from '@/utils/audioSeek';
 import { usePluginStore } from '@/stores/pluginStore'
@@ -159,6 +159,7 @@ const route = useRoute();
 const brandTitle = computed(() => websiteSettings.siteTitle || uiText("Raspberrypi Console"))
 
 const iconMap = {
+  Reading,
   EditPen,
   Document,
   IconMenu,

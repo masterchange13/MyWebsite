@@ -13,7 +13,7 @@ const routes = [
         children: [
             { path: '', component: () => import('@/Components/management/AdminOverview.vue') },
             { path: 'settings', component: () => import('@/Components/siteSettingsVue.vue') },
-            { path: ':resource(users|plugins|documents|comments|feedback|audit)', component: () => import('@/Components/management/AdminRecords.vue') },
+            { path: ':resource(users|plugins|documents|comments|feedback|releases|audit)', component: () => import('@/Components/management/AdminRecords.vue') },
         ]
     },
     {
@@ -31,6 +31,8 @@ const routes = [
         name: 'Dashboard',
         component: () => import('@/Components/dashboardVue.vue'),
         children:[
+            { path: '/changelog', name: 'changelog', component: () => import('@/Components/Changelog.vue') },
+            { path: '/research', name: 'research', component: () => import('@/Components/research/ResearchStudio.vue') },
             { path: '/plugins', name: 'plugins', component: () => import('@/Components/pluginsVue.vue') },
             {
                 path: '/calligraphy',

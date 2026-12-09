@@ -7,6 +7,7 @@ export const managementSections = [
   { path: '/manage/feedback', label: '反馈管理', mark: '06' },
   { path: '/manage/settings', label: '网站配置', mark: '07' },
   { path: '/manage/audit', label: '操作日志', mark: '08' },
+  { path: '/manage/releases', label: '更新日志管理', mark: '09' },
 ]
 export function managementReturnPath(value) {
   if (typeof value !== 'string' || /[\\\s\u0000-\u001f]/u.test(value)) return '/manage'

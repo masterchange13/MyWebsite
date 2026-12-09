@@ -73,6 +73,20 @@ const go = (path) => router.push(path)
 
 const guideGroups = [
   {
+    get title() { return uiText("更新日志") },
+    get desc() { return uiText("了解网站功能的每次变化。") },
+    items: [
+      { get name() { return uiText("网站成长记录") }, path: '/changelog', get tip() { return uiText("按日期浏览新增、优化、修复与安全更新") } }
+    ]
+  },
+  {
+    get title() { return uiText("科研学习") },
+    get desc() { return uiText("面向研究生的方法学习与个人科研记录。") },
+    items: [
+      { get name() { return uiText("研究生科研工作台") }, path: '/research', get tip() { return uiText("六阶段学习、论文笔记、研究计划和实验记录，按账号保存") } }
+    ]
+  },
+  {
     get title() { return uiText("Entertainment 与插件") },
     get desc() { return uiText("书法、篆刻学习与个人工具箱。") },
     items: [

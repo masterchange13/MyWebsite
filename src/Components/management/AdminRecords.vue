@@ -11,12 +11,13 @@
     <el-dialog v-model="editorOpen" :title="$t(editingId ? '编辑记录' : '新建记录')" width="min(680px, 94vw)" :close-on-click-modal="false" :close-on-press-escape="!saving" :show-close="!saving" :before-close="beforeClose">
       <form class="record-form" @submit.prevent="save">
         <p v-if="resource === 'users'" class="form-note">{{ $t('密码留空表示不修改；重置后该用户需要重新登录。') }}</p>
+        <p v-if="resource === 'releases'" class="form-note">{{ $t('每次功能变更新增一条记录；发布前请填写中英文说明。取消已发布可撤回展示，记录继续保留。') }}</p>
         <p v-if="resource === 'plugins' && form.is_builtin" class="form-note">{{ $t('内置工具地址固定，摄像头和终端必须保留高级用户权限。') }}</p>
         <label v-for="field in schema.fields" :key="field.key"><span>{{ $t(field.label) }}<small v-if="field.required"> *</small></span>
           <input v-if="field.type === 'boolean'" v-model="form[field.key]" type="checkbox" :disabled="saving || protectedField(field)" />
           <select v-else-if="field.type === 'select'" v-model="form[field.key]" :disabled="saving"><option v-for="choice in field.choices" :key="choice[0]" :value="choice[0]">{{ $t(choice[1]) }}</option></select>
           <textarea v-else-if="field.type === 'textarea'" v-model="form[field.key]" :rows="field.key === 'content' ? 10 : 5" :required="field.required" :maxlength="field.max_length" :disabled="saving" />
-          <input v-else v-model="form[field.key]" :type="field.type === 'password' ? 'password' : field.type === 'email' ? 'email' : 'text'" :required="field.required || (field.type === 'password' && !editingId)" :maxlength="field.max_length" :minlength="field.type === 'password' ? 8 : undefined" :disabled="saving || (editingId && field.create_only) || protectedField(field)" :autocomplete="field.type === 'password' ? 'new-password' : 'off'" />
+          <input v-else v-model="form[field.key]" :type="['password', 'email', 'date'].includes(field.type) ? field.type : 'text'" :required="field.required || (field.type === 'password' && !editingId)" :maxlength="field.max_length" :minlength="field.type === 'password' ? 8 : undefined" :disabled="saving || (editingId && field.create_only) || protectedField(field)" :autocomplete="field.type === 'password' ? 'new-password' : 'off'" />
         </label>
         <div v-if="resource === 'feedback'" class="feedback-original"><h3>{{ $t('原始反馈') }}</h3><p>{{ form.content }}</p><small>{{ form.contact }}</small></div>
         <p v-if="formError" role="alert" class="form-error">{{ formError }}</p>
@@ -96,8 +97,10 @@ async function remove(row) {
 }
 const labels = { users: '用户管理', plugins: '插件管理', documents: '文章管理', comments: '评论管理', feedback: '反馈管理', settings: '网站配置', session: '管理会话', login: '登录', create: '创建', update: '更新', delete: '删除', new: '新提交', processing: '处理中', done: '已完成', password_changed: '密码已修改', username: '用户名', email: '邮箱', language: '语言', is_advanced: '高级用户', title: '标题', content: '内容', is_public: '公开', name: '插件名称', description: '功能介绍', category: '分类', target: '工具地址', is_published: '已发布', requires_advanced: '高级用户工具', status: '处理状态', reply: '回复', productivity: '效率工具', traditional: '传统文化', learning: '学习', media: '媒体', other: '其他' }
 function cell(value, key) {
+  if (key === 'kind') return t(({ added: '新增', improved: '优化', fixed: '修复', security: '安全' })[value] || value)
+  if (key === 'resource' && value === 'releases') return t('更新日志管理')
   if (typeof value === 'boolean') return t(value ? '是' : '否')
-  if (Array.isArray(value)) return value.map(item => t(labels[item] || item)).join(', ')
+  if (Array.isArray(value)) return value.map(item => t(({ version: '版本号', release_date: '变更日期', kind: '变更类型', title_en: '英文标题', content_en: '英文变更内容' })[item] || labels[item] || item)).join(', ')
   if (key.endsWith('_time') || key.endsWith('_at')) return formatDate(value)
   if (key === 'language') return t(value === 'en' ? 'English' : '简体中文')
   if (['action', 'resource', 'status', 'category'].includes(key)) return t(labels[value] || value)
