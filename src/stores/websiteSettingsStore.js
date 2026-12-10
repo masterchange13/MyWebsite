@@ -1,14 +1,11 @@
 import { defineStore } from 'pinia'
 import { websiteSettingsApi } from '@/api/websiteSettingsApi'
+import { normalizeAppearance, appearanceVars } from '@/utils/appearance'
 import {
-  cornerStyleMap,
   defaultSubmenuOrders,
   defaultTopLevelOrder,
   defaultWebsiteSettings,
-  densityMap,
-  fontScaleMap,
   normalizeOrder,
-  surfaceStyleMap,
   themeMap
 } from '@/utils/siteSettings'
 
@@ -18,14 +15,6 @@ const applyVars = (vars = {}) => {
   Object.entries(vars).forEach(([key, value]) => {
     root.style.setProperty(key, value)
   })
-}
-
-const applyThemeVars = (themeId) => {
-  if (typeof document === 'undefined') return
-  const theme = themeMap[themeId] || themeMap[defaultWebsiteSettings.theme]
-  const root = document.documentElement
-  applyVars(theme.vars)
-  root.dataset.theme = theme.id
 }
 
 const moveItem = (list, index, direction) => {
@@ -55,8 +44,13 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
       tools: [...defaultSubmenuOrders.tools]
     },
     loaded: false,
+    appearanceOverride: null,
     saving: false
   }),
+  getters: {
+    globalAppearance: state => normalizeAppearance({ theme: state.theme, density: state.density, surface_style: state.surfaceStyle, corner_style: state.cornerStyle, font_scale: state.fontScale, show_petals: state.showPetals }),
+    effectiveAppearance() { return this.appearanceOverride || this.globalAppearance },
+  },
   actions: {
     applyPayload(payload = {}) {
       this.siteTitle = payload.site_title || payload.siteTitle || defaultWebsiteSettings.siteTitle
@@ -83,11 +77,9 @@ export const useWebsiteSettingsStore = defineStore('websiteSettings', {
       this.applyAppearance()
     },
     applyAppearance() {
-      applyThemeVars(this.theme)
-      applyVars((densityMap[this.density] || densityMap[defaultWebsiteSettings.density]).vars)
-      applyVars((surfaceStyleMap[this.surfaceStyle] || surfaceStyleMap[defaultWebsiteSettings.surfaceStyle]).vars)
-      applyVars((cornerStyleMap[this.cornerStyle] || cornerStyleMap[defaultWebsiteSettings.cornerStyle]).vars)
-      applyVars((fontScaleMap[this.fontScale] || fontScaleMap[defaultWebsiteSettings.fontScale]).vars)
+      const settings = this.effectiveAppearance
+      applyVars(appearanceVars(settings))
+      if (typeof document !== 'undefined') document.documentElement.dataset.theme = settings.theme
     },
     applyTheme() {
       this.applyAppearance()

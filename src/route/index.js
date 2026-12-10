@@ -31,6 +31,7 @@ const routes = [
         name: 'Dashboard',
         component: () => import('@/Components/dashboardVue.vue'),
         children:[
+            { path: '/appearance', name: 'appearance', component: () => import('@/Components/PersonalAppearance.vue') },
             { path: '/changelog', name: 'changelog', component: () => import('@/Components/Changelog.vue') },
             { path: '/research', name: 'research', component: () => import('@/Components/research/ResearchStudio.vue') },
             { path: '/plugins', name: 'plugins', component: () => import('@/Components/pluginsVue.vue') },

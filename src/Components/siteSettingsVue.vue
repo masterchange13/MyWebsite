@@ -5,6 +5,7 @@
         <div class="eyebrow">{{ $t("Website Config") }}</div>
         <h1>{{ $t("网站基本配置") }}</h1>
         <p>{{ $t("统一登录页和主界面的视觉风格，并调整顶部功能顺序。") }}</p>
+        <p>{{ $t('这里修改全站默认配置。') }} <router-link to="/appearance">{{ $t('前往个人样式设置') }}</router-link></p>
         <div class="save-status">{{ $t(saveStatus) }}</div>
       </div>
       <el-button type="primary" @click="resetDefaults">{{ $t("恢复默认") }}</el-button>

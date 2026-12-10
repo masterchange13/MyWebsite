@@ -1,6 +1,6 @@
 <template>
   <div class="app-shell">
-    <div v-if="websiteSettings.showPetals" class="global-petal-layer">
+    <div v-if="websiteSettings.effectiveAppearance.show_petals" class="global-petal-layer">
       <span
         v-for="i in petals"
         :key="i"
@@ -22,6 +22,7 @@ import { useWebsiteSettingsStore } from '@/stores/websiteSettingsStore'
 import { useUserStore } from '@/stores/userStore'
 import { useLanguageStore } from '@/stores/languageStore'
 import { usePluginStore } from '@/stores/pluginStore'
+import { useAppearanceStore } from '@/stores/appearanceStore'
 import { locale } from '@/i18n'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
@@ -29,11 +30,14 @@ import en from 'element-plus/es/locale/lang/en'
 const websiteSettings = useWebsiteSettingsStore()
 const languageStore = useLanguageStore()
 const pluginStore = usePluginStore()
+const appearanceStore = useAppearanceStore()
 const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
 const componentLocale = computed(() => locale.value === 'en' ? en : zhCn)
 watch(() => userStore.user.name, () => languageStore.load(), { immediate: true })
+const appearanceOwner = computed(() => isPublicPage(route.path) ? '' : userStore.user.name)
+watch(appearanceOwner, owner => appearanceStore.load(owner), { immediate: true })
 watch(() => userStore.user.name, username => { pluginStore.reset(username); if (username) pluginStore.refresh().catch(() => {}) }, { immediate: true })
 
 let sessionTimer
@@ -82,16 +86,17 @@ const getPetalStyle = (i) => {
 }
 
 websiteSettings.normalizeOrders()
-const appearanceSignature = computed(() => [
-  websiteSettings.theme,
-  websiteSettings.density,
-  websiteSettings.surfaceStyle,
-  websiteSettings.cornerStyle,
-  websiteSettings.fontScale
-].join('|'))
+const appearanceSignature = computed(() => JSON.stringify({
+  global: websiteSettings.globalAppearance,
+  personal: userStore.user.name && !isPublicPage(route.path) && !['/siteSettings', '/manage/settings'].includes(route.path)
+    ? (appearanceStore.preview || appearanceStore.settings) : null,
+}))
 watch(
   appearanceSignature,
-  () => websiteSettings.applyAppearance(),
+  () => {
+    websiteSettings.appearanceOverride = JSON.parse(appearanceSignature.value).personal
+    websiteSettings.applyAppearance()
+  },
   { immediate: true }
 )
 </script>
@@ -213,14 +218,14 @@ body {
 }
 
 .el-card__header {
-  border-bottom-color: rgba(0, 255, 255, 0.16) !important;
+  border-bottom-color: var(--app-header-border) !important;
 }
 
 .el-input__wrapper,
 .el-textarea__inner,
 .el-select__wrapper {
-  background: rgba(11, 17, 35, 0.9) !important;
-  box-shadow: inset 0 0 0 1px rgba(0, 255, 255, 0.24) !important;
+  background: var(--app-surface-strong) !important;
+  box-shadow: inset 0 0 0 1px var(--app-header-border) !important;
   color: var(--cyber-text) !important;
   border-radius: var(--app-radius-md) !important;
 }
@@ -234,26 +239,32 @@ body {
   border-radius: var(--app-radius-md) !important;
 }
 
+.el-button--primary:not(.is-plain) {
+  --el-button-text-color: var(--app-button-text);
+  --el-button-hover-text-color: var(--app-button-text);
+  --el-button-active-text-color: var(--app-button-text);
+}
+
 /* Global dropdown tone down */
 .el-select-dropdown {
-  background: rgba(8, 12, 26, 0.96) !important;
-  border: 1px solid rgba(0, 220, 230, 0.2) !important;
-  box-shadow: 0 0 10px rgba(0, 220, 230, 0.08) !important;
+  background: var(--app-surface-strong) !important;
+  border: 1px solid var(--app-header-border) !important;
+  box-shadow: var(--app-shadow-soft) !important;
 }
 
 .el-select-dropdown__item {
-  color: #9abec7 !important;
+  color: var(--app-text-main) !important;
 }
 
 .el-select-dropdown__item.hover,
 .el-select-dropdown__item:hover {
-  background: rgba(170, 0, 135, 0.12) !important;
-  color: #cc79be !important;
+  background: var(--app-accent-soft) !important;
+  color: var(--app-accent) !important;
 }
 
 .el-select-dropdown__item.is-selected {
-  color: #65d5dc !important;
-  background: rgba(0, 220, 230, 0.12) !important;
+  color: var(--app-accent) !important;
+  background: var(--app-accent-soft) !important;
 }
 
 @media (max-width: 900px) {

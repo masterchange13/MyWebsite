@@ -430,6 +430,7 @@ export const cornerStyleMap = Object.fromEntries(cornerStyleOptions.map((item) =
 export const fontScaleMap = Object.fromEntries(fontScaleOptions.map((item) => [item.id, item]))
 
 export const topLevelMenuDefinitions = localizeData({
+  appearance: { id: 'appearance', type: 'item', label: '个性化样式', icon: 'Setting', path: '/appearance', activePaths: ['/appearance'] },
   changelog: { id: 'changelog', type: 'item', label: '更新日志', icon: 'Document', path: '/changelog', activePaths: ['/changelog'] },
   research: { id: 'research', type: 'item', label: '科研学习', icon: 'Reading', path: '/research', activePaths: ['/research'] },
   media: { id: 'media', type: 'submenu', label: 'Media Hub', icon: 'Location' },
@@ -472,7 +473,7 @@ export const submenuDefinitions = localizeData({
   }
 })
 
-export const defaultTopLevelOrder = ['media', 'tools', 'research', 'entertainment', 'plugins', 'chat', 'navigator', 'appLauncher', 'blog', 'changelog', 'guide', 'feedback', 'author', 'siteSettings', 'systemMonitor']
+export const defaultTopLevelOrder = ['media', 'tools', 'research', 'entertainment', 'plugins', 'chat', 'navigator', 'appLauncher', 'blog', 'changelog', 'guide', 'feedback', 'author', 'appearance', 'siteSettings', 'systemMonitor']
 
 export const defaultSubmenuOrders = {
   entertainment: ['calligraphy', 'sealCarving'],

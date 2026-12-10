@@ -73,6 +73,13 @@ const go = (path) => router.push(path)
 
 const guideGroups = [
   {
+    get title() { return uiText("个性化样式") },
+    get desc() { return uiText("按账号保存你的主题与阅读偏好。") },
+    items: [
+      { get name() { return uiText("个性化样式") }, path: '/appearance', get tip() { return uiText("主题、密度、字号、动效与自定义配色，跨设备同步") } }
+    ]
+  },
+  {
     get title() { return uiText("更新日志") },
     get desc() { return uiText("了解网站功能的每次变化。") },
     items: [
