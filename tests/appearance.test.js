@@ -2,8 +2,23 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import { createPinia, defineStore, setActivePinia } from 'pinia'
+import { ref, computed, watch, nextTick, effectScope } from 'vue'
 import { normalizeAppearance, appearanceVars, selectAppearanceTheme, appearancePalette, sameAppearancePalette, selectSavedAppearanceTheme } from '../src/utils/appearance.js'
 import { getOrderedTopLevelMenu, defaultWebsiteSettings, defaultSubmenuOrders, defaultTopLevelOrder, normalizeOrder, themeMap } from '../src/utils/siteSettings.js'
+import { themeOptions, densityOptions, surfaceStyleOptions, cornerStyleOptions, fontScaleOptions } from '../src/utils/siteSettings.js'
+
+function pageFor(store, context) {
+  let guard, confirmations = 0
+  const source = fs.readFileSync(new URL('../src/Components/PersonalAppearance.vue', import.meta.url), 'utf8').match(/<script setup>([\s\S]*?)<\/script>/)[1].replace(/^import .*$/gm, '')
+  const scope = effectScope(); context.after(() => scope.stop())
+  const dependencies = { ref, computed, watch, nextTick, onMounted() {}, onBeforeUnmount() {}, onBeforeRouteLeave(fn) { guard = fn },
+    ElMessage: { success() {} }, ElMessageBox: { confirm: async () => { confirmations++ } }, t: value => value,
+    useAppearanceStore: () => store, useWebsiteSettingsStore: () => ({ loaded: true, globalAppearance: normalizeAppearance() }), useUserStore: () => ({ user: { name: 'reader' } }),
+    isPublicPage: path => path === '/', normalizeAppearance, appearanceVars, selectAppearanceTheme, sameAppearancePalette, selectSavedAppearanceTheme,
+    themeOptions, densityOptions, surfaceStyleOptions, cornerStyleOptions, fontScaleOptions }
+  const page = scope.run(() => new Function('dependencies', `const {${Object.keys(dependencies).join(',')}} = dependencies;\n${source}\nreturn { form, dirty, selectTheme, selectSavedTheme };`)(dependencies))
+  return { ...page, leave: to => guard(to), confirmations: () => confirmations }
+}
 
 function storeFor(appearanceApi) {
   setActivePinia(createPinia())
@@ -118,4 +133,41 @@ test('theme library is refreshed after saving and deleting, and cleared when acc
   await store.removeTheme(5)
   assert.equal(store.themes.length, 0); assert.equal(store.settings.accent_color, '#123456')
   store.themes = [theme]; await store.load('another-reader'); assert.equal(store.themes.length, 0)
+})
+
+test('preset clicks preview immediately, save automatically and leave without a confirmation', async context => {
+  let resolveSave, payload
+  const initial = normalizeAppearance({ theme: 'cyber' })
+  const store = storeFor({ get: async () => ({ data: { settings: initial, version: 1, themes: [] } }), save: (settings, version) => { payload = { settings, version }; return new Promise(resolve => { resolveSave = resolve }) } })
+  await store.load('reader')
+  const page = pageFor(store, context)
+  const switching = page.selectTheme('forest')
+  assert.equal(store.preview.theme, 'forest'); assert.equal(page.dirty.value, false)
+  const leaving = page.leave({ path: '/research' })
+  resolveSave({ data: { settings: payload.settings, version: 2, themes: [] } })
+  await switching
+  assert.equal(await leaving, true); assert.equal(page.confirmations(), 0)
+  assert.equal(store.settings.theme, 'forest'); assert.equal(page.dirty.value, false); assert.equal(store.preview, null)
+})
+
+test('personal theme clicks preserve unsaved reading edits without silently saving them', async context => {
+  let saved
+  const initial = normalizeAppearance()
+  const store = storeFor({ get: async () => ({ data: { settings: initial, version: 1, themes: [] } }), save: async settings => { saved = settings; return { data: { settings, version: 2, themes: [] } } } })
+  await store.load('reader')
+  const page = pageFor(store, context)
+  page.form.value.density = 'spacious'
+  await page.selectSavedTheme({ palette: { theme: 'ice', accent_color: '#123456', background_color: '', text_color: '' } })
+  assert.equal(saved.accent_color, '#123456'); assert.equal(saved.density, initial.density)
+  assert.equal(page.form.value.density, 'spacious'); assert.equal(page.dirty.value, true); assert.equal(page.confirmations(), 0)
+})
+
+test('failed automatic theme switches restore the previous appearance and show the save error', async context => {
+  const initial = normalizeAppearance({ theme: 'cyber' })
+  const store = storeFor({ get: async () => ({ data: { settings: initial, version: 1, themes: [] } }), save: async () => { throw Error('offline') } })
+  await store.load('reader')
+  const page = pageFor(store, context)
+  await page.selectTheme('forest')
+  assert.equal(page.form.value.theme, 'cyber'); assert.equal(store.settings.theme, 'cyber')
+  assert.equal(page.dirty.value, false); assert.equal(store.preview, null); assert.ok(store.error)
 })

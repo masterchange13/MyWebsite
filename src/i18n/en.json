@@ -1554,5 +1554,9 @@
   "确定删除个人主题“{0}”吗？当前使用的配色会保留。": "Delete personal theme “{0}”? Your current colors will be retained.",
   "个人主题已删除。": "Personal theme deleted.",
   "该主题名称已存在，请换一个名称。": "That theme name is already in use. Choose another name.",
-  "个人主题不存在。": "Personal theme not found."
+  "个人主题不存在。": "Personal theme not found.",
+  "点击主题即可切换并自动保存；自定义配色与阅读选项调整后再手动保存。": "Select a theme to switch and save automatically. Save custom colors and reading adjustments manually.",
+  "保存过的配色会保留在这里，点击即可切换并自动保存。": "Saved palettes stay here. Select one to switch and save automatically.",
+  "正在切换主题…": "Switching theme…",
+  "主题已切换并保存。": "Theme switched and saved."
 }
