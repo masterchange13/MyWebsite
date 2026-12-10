@@ -1,129 +1,17 @@
 <template>
-  <el-container>
-    <el-header class="header">
-      <div class="top-bar">
-        <div class="left">
-          <el-button class="menu-btn" text @click="showMenuDrawer = true">
-            <el-icon><icon-menu /></el-icon>
-          </el-button>
-          <h1 class="brand-title">{{ $t(brandTitle) }}</h1>
-        </div>
-        <div class="user-info">
-          <LanguageSwitcher />
-          <el-button v-if="userStore.user.isAdvanced" type="primary" plain @click="router.push('/manage')">{{ $t('管理后台') }}</el-button>
-          <el-avatar class="avatar clickable" :size="40" :src="userStore.user.avatarUrl || '/default-avatar.svg'" @click="toProfile" />
-          <span class="username">{{ $t("Hello,") }} {{ username }}</span>
-          <el-button v-if="pluginStore.canOpen('/timer') && stopwatchVisible" class="timer-pill stopwatch-pill" @click="toTimer">{{ $t("Stopwatch") }} {{ stopwatchFormatted }}</el-button>
-          <el-button v-if="pluginStore.canOpen('/timer') && timerIsAlarmPlaying" type="danger" class="timer-stop" @click="stopTimerAlarm">{{ $t("停止提醒") }}</el-button>
-          <el-button v-else-if="pluginStore.canOpen('/timer') && timerIsRunning" class="timer-pill" @click="toTimer">{{ $t("Timer") }} {{ timerFormatted }}</el-button>
-          <el-button @click="logout" class="logout-button">{{ $t("Logout") }}</el-button>
-        </div>
-      </div>
-
-      <el-menu
-        v-if="!isMobile"
-        mode="horizontal"
-        menu-trigger="hover"
-        class="cyber-menu"
-        :ellipsis="false"
-      >
-        <template v-for="entry in menuEntries" :key="entry.id">
-          <el-sub-menu
-            v-if="entry.type === 'submenu'"
-            :index="entry.id"
-            popper-class="cyber-menu-popper"
-            :class="{ 'is-active': isMenuActive(entry.id) }"
-          >
-            <template #title>
-              <el-icon><component :is="resolveIcon(entry.icon)" /></el-icon>
-              <span>{{ entry.label }}</span>
-            </template>
-            <el-menu-item
-              v-for="child in entry.items"
-              :key="child.id"
-              :index="child.id"
-              :class="{ 'is-active': isMenuActive(child.id) }"
-              @click="navigateTo(child.path)"
-            >
-              {{ child.label }}
-            </el-menu-item>
-          </el-sub-menu>
-          <el-menu-item
-            v-else
-            :index="entry.id"
-            :class="{ 'is-active': isMenuActive(entry.id) }"
-            @click="navigateTo(entry.path)"
-          >
-            <el-icon><component :is="resolveIcon(entry.icon)" /></el-icon>
-            <span v-if="entry.id === 'chat'" class="chat-menu-label">
-              {{ entry.label }}
-              <span v-if="totalUnread > 0" class="unread-badge">{{ totalUnread > 99 ? '99+' : totalUnread }}</span>
-            </span>
-            <span v-else>{{ entry.label }}</span>
-          </el-menu-item>
-        </template>
-      </el-menu>
-    </el-header>
-
-    <el-main class="content-main">
-      <router-view></router-view>
-    </el-main>
-
-    <el-drawer v-model="showMenuDrawer" :with-header="false" :size="isMobile ? '280px' : '240px'">
-      <el-menu class="el-menu-vertical-demo" @open="handleOpen" @close="handleClose" style="height: 100%;">
-        <template v-for="entry in menuEntries" :key="entry.id">
-          <el-sub-menu v-if="entry.type === 'submenu'" :index="entry.id" :class="{ 'is-active': isMenuActive(entry.id) }">
-            <template #title>
-              <el-icon><component :is="resolveIcon(entry.icon)" /></el-icon>
-              <span>{{ entry.label }}</span>
-            </template>
-            <el-menu-item
-              v-for="child in entry.items"
-              :key="child.id"
-              :index="child.id"
-              :class="{ 'is-active': isMenuActive(child.id) }"
-              @click="navigateTo(child.path); showMenuDrawer = false"
-            >
-              {{ child.label }}
-            </el-menu-item>
-          </el-sub-menu>
-          <el-menu-item
-            v-else
-            :index="entry.id"
-            :class="{ 'is-active': isMenuActive(entry.id) }"
-            @click="navigateTo(entry.path); showMenuDrawer = false"
-          >
-            <el-icon><component :is="resolveIcon(entry.icon)" /></el-icon>
-            <span class="chat-menu-label" v-if="entry.id === 'chat'">
-              {{ entry.label }}
-              <span v-if="totalUnread > 0" class="unread-badge">{{ totalUnread > 99 ? '99+' : totalUnread }}</span>
-            </span>
-            <span v-else>{{ entry.label }}</span>
-          </el-menu-item>
-        </template>
-      </el-menu>
-    </el-drawer>
-
-    <el-footer class="footer">
+  <el-container class="dashboard-shell">
+    <WorkspaceHeader
+      :entries="menuEntries" :brand-title="brandTitle" :username="username" :avatar-url="userStore.user.avatarUrl" :advanced="userStore.user.isAdvanced" :unread="totalUnread"
+      :timer-active="pluginStore.canOpen('/timer') && timerIsRunning" :alarm-active="pluginStore.canOpen('/timer') && timerIsAlarmPlaying" :stopwatch-active="pluginStore.canOpen('/timer') && stopwatchVisible" :timer-text="timerFormatted" :stopwatch-text="stopwatchFormatted"
+      @navigate="navigateTo" @profile="toProfile" @logout="logout" @stop-alarm="stopTimerAlarm"
+    />
+    <el-main class="content-main"><router-view /></el-main>
+    <el-footer v-show="title || cover || isPlaying" class="footer">
       <div class="mini-player">
-        <div class="cover">
-          <img :src="cover" alt="" />
-        </div>
-        <div class="info">
-          <div class="title">{{ title }}</div>
-          <div class="time">{{ currentTimeFormatted }} / {{ durationFormatted }}</div>
-          <div class="track">
-            <AudioProgress :percent="progress" :disabled="!Number.isFinite(duration) || duration <= 0" :label="$t(&quot;底部播放器播放进度&quot;)" @seek="seekProgress" />
-          </div>
-        </div>
-        <div class="controls">
-          <el-button link @click="prevSong">⏮️</el-button>
-          <el-button link @click="togglePlay">{{ isPlaying ? '⏸️' : '▶️' }}</el-button>
-          <el-button link @click="nextSong">⏭️</el-button>
-        </div>
-        <div class="volume">
-          <el-slider v-model="volume" :min="0" :max="100" />
-        </div>
+        <div class="cover"><img v-if="cover" :src="cover" alt="" /><el-icon v-else><Headset /></el-icon></div>
+        <div class="info"><div class="title">{{ title || $t('正在播放') }}</div><div class="playback-progress"><span>{{ currentTimeFormatted }}</span><AudioProgress :percent="progress" :disabled="!Number.isFinite(duration) || duration <= 0" :label="$t('底部播放器播放进度')" @seek="seekProgress" /><span>{{ durationFormatted }}</span></div></div>
+        <div class="controls"><button type="button" :aria-label="$t('上一首')" @click="prevSong"><el-icon><DArrowLeft /></el-icon></button><button type="button" class="play-button" :aria-label="isPlaying ? $t('暂停播放') : $t('播放音乐')" @click="togglePlay"><el-icon><VideoPause v-if="isPlaying" /><VideoPlay v-else /></el-icon></button><button type="button" :aria-label="$t('下一首')" @click="nextSong"><el-icon><DArrowRight /></el-icon></button></div>
+        <div class="volume"><el-icon><Headset /></el-icon><el-slider v-model="volume" :min="0" :max="100" :aria-label="$t('播放音量')" /></div>
       </div>
       <audio id="globalAudio" preload="auto" style="display: none"></audio>
     </el-footer>
@@ -135,7 +23,7 @@ import { t as uiText } from '@/i18n'
 
 import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { useRouter, useRoute } from "vue-router";
+import { useRouter } from "vue-router";
 import { useUserStore } from "@/stores/userStore";
 import { useWebsiteSettingsStore } from "@/stores/websiteSettingsStore";
 import { useTimerStore } from "@/stores/timerStore";
@@ -144,7 +32,8 @@ import { userApi } from "@/api/userApi";
 import * as chatSocket from "@/websocket/chatSocket";
 import { playMessageSound, sendNotification, requestNotificationPermission } from "@/utils/notify";
 import { getOrderedTopLevelMenu } from "@/utils/siteSettings";
-import { Document, Menu as IconMenu, Location, Setting, User, Monitor, EditPen, Reading } from "@element-plus/icons-vue";
+import { Headset, DArrowLeft, DArrowRight, VideoPause, VideoPlay } from "@element-plus/icons-vue";
+import WorkspaceHeader from "@/Components/navigation/WorkspaceHeader.vue";
 import AudioProgress from '@/Components/music/AudioProgress.vue';
 import { seekAudio } from '@/utils/audioSeek';
 import { usePluginStore } from '@/stores/pluginStore'
@@ -155,21 +44,8 @@ const websiteSettings = useWebsiteSettingsStore();
 websiteSettings.normalizeOrders()
 const username = computed(() => userStore.getUsername());
 const router = useRouter();
-const route = useRoute();
 const brandTitle = computed(() => websiteSettings.siteTitle || uiText("Raspberrypi Console"))
 
-const iconMap = {
-  Reading,
-  EditPen,
-  Document,
-  IconMenu,
-  Location,
-  Setting,
-  User,
-  Monitor
-}
-
-const resolveIcon = (iconName: string) => iconMap[iconName as keyof typeof iconMap] || Setting
 const pluginStore = usePluginStore()
 const menuEntries = computed(() => {
   const entries = installedMenu(getOrderedTopLevelMenu(websiteSettings.topLevelOrder, websiteSettings.submenuOrders), pluginStore.permissions)
@@ -180,26 +56,6 @@ const menuEntries = computed(() => {
   return entries
 })
 
-const isPathActive = (activePaths: string[] = []) => activePaths.some((target) => route.path.startsWith(target))
-
-const menuActiveSet = computed(() => {
-  const active = new Set<string>()
-  for (const entry of menuEntries.value) {
-    if (entry.type === 'submenu') {
-      const current = entry.items.find((item) => isPathActive(item.activePaths))
-      if (current) {
-        active.add(entry.id)
-        active.add(current.id)
-      }
-      continue
-    }
-    if (isPathActive(entry.activePaths)) {
-      active.add(entry.id)
-    }
-  }
-  return active
-})
-const isMenuActive = (index: string) => menuActiveSet.value.has(index)
 const timerStore = useTimerStore();
 const {
   isRunning: timerIsRunning,
@@ -260,9 +116,6 @@ const logout = async () => {
   router.push("/");
 };
 
-const handleOpen = () => {};
-const handleClose = () => {};
-
 const navigateTo = (path: string) => router.push(path)
 const toProfile = async () => {
   try {
@@ -277,7 +130,6 @@ const toProfile = async () => {
   const fallback = username.value ? encodeURIComponent(username.value) : 'me'
   router.push(`/profile/${fallback}`)
 };
-const toTimer = () => router.push("/timer");
 
 const audioRef = ref<HTMLAudioElement | null>(null);
 const isPlaying = ref(false);
@@ -330,8 +182,6 @@ const handleGlobalPlayerSong = (e: Event) => {
 }
 
 onMounted(() => {
-  updateIsMobile()
-  window.addEventListener('resize', updateIsMobile)
   timerStore.hydrate()
   requestNotificationPermission()
   audioRef.value = document.getElementById("globalAudio") as HTMLAudioElement | null;
@@ -347,7 +197,6 @@ onMounted(() => {
 onUnmounted(() => {
   chatSocket.close()
   chatStore.stopOnlineSync()
-  window.removeEventListener('resize', updateIsMobile)
   window.removeEventListener("global-player-song", handleGlobalPlayerSong)
   if (!audioRef.value) return
   audioRef.value.removeEventListener("timeupdate", syncAudioProgress)
@@ -378,433 +227,17 @@ const seekProgress = (percent: number) => {
   if (seekAudio(audioRef.value, percent)) syncAudioProgress();
 };
 
-const isMobile = ref(false)
-const showMenuDrawer = ref(false)
-const updateIsMobile = () => {
-  isMobile.value = window.innerWidth < 768
-}
 </script>
 
 <style scoped>
-.el-container {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background:
-    radial-gradient(1000px 420px at -10% -20%, var(--app-bg-glow-left) 0%, rgba(0, 255, 255, 0) 65%),
-    radial-gradient(860px 420px at 110% 0%, var(--app-bg-glow-right) 0%, rgba(255, 0, 204, 0) 60%),
-    linear-gradient(180deg, var(--cyber-bg-1) 0%, var(--cyber-bg-2) 100%);
-}
-
-.header {
-  height: auto;
-  padding: 12px 18px 0;
-  background: var(--app-header-bg);
-  border-bottom: 1px solid var(--app-header-border);
-  box-shadow: var(--app-shadow-strong), inset 0 -1px 0 var(--app-surface-soft-alt);
-  backdrop-filter: blur(10px);
-  position: relative;
-  overflow: hidden;
-}
-.header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(520px 220px at -5% -25%, var(--app-bg-glow-left) 0%, rgba(0, 210, 220, 0) 70%),
-    radial-gradient(480px 220px at 105% -20%, var(--app-bg-glow-right) 0%, rgba(170, 0, 135, 0) 70%);
-  pointer-events: none;
-}
-
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  position: relative;
-  z-index: 1;
-}
-.left {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-}
-.menu-btn {
-  display: none;
-  color: var(--app-accent-strong);
-}
-
-.brand-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: var(--app-text-strong);
-  text-shadow: 0 0 8px var(--app-accent-soft);
-}
-
-.cyber-menu {
-  position: relative;
-  z-index: 1;
-  margin-top: 10px;
-  border-bottom: none;
-  background: transparent;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: var(--app-text-muted);
-  --el-menu-hover-text-color: var(--app-accent-alt-strong);
-  --el-menu-active-color: var(--app-accent-strong);
-}
-:deep(.cyber-menu.el-menu--horizontal > .el-menu-item),
-:deep(.cyber-menu.el-menu--horizontal > .el-sub-menu .el-sub-menu__title) {
-  height: 46px;
-  line-height: 46px;
-  border-bottom: none !important;
-  color: var(--app-text-muted);
-  transition: all 0.15s ease;
-}
-:deep(.cyber-menu.el-menu--horizontal > .el-menu-item.is-active),
-:deep(.cyber-menu.el-menu--horizontal > .el-sub-menu.is-active .el-sub-menu__title) {
-  color: var(--app-accent-strong);
-  text-shadow: 0 0 6px var(--app-accent-soft);
-}
-:deep(.cyber-menu.el-menu--horizontal > .el-menu-item:hover),
-:deep(.cyber-menu.el-menu--horizontal > .el-sub-menu .el-sub-menu__title:hover) {
-  color: var(--app-accent-alt-strong);
-  text-shadow: 0 0 6px var(--app-accent-alt-soft);
-}
-
-:deep(.el-menu--popup) {
-  background: var(--app-surface-strong);
-  border: 1px solid var(--cyber-border);
-  box-shadow: 0 0 12px var(--app-accent-soft), 0 0 20px var(--app-accent-alt-soft);
-}
-:deep(.el-menu--popup .el-menu-item) {
-  color: var(--app-text-muted);
-}
-:deep(.el-menu--popup .el-menu-item:hover) {
-  background: var(--app-accent-alt-soft);
-  color: var(--app-accent-alt-strong);
-}
-:global(.cyber-menu-popper) {
-  background: var(--app-surface-strong) !important;
-  border: 1px solid var(--cyber-border) !important;
-  box-shadow: 0 0 8px var(--app-accent-soft), 0 0 14px var(--app-accent-alt-soft) !important;
-}
-:global(.cyber-menu-popper .el-menu) {
-  background: transparent !important;
-}
-:global(.cyber-menu-popper .el-menu-item) {
-  color: var(--app-text-muted) !important;
-}
-:global(.cyber-menu-popper .el-menu-item:hover) {
-  background: var(--app-accent-alt-soft) !important;
-  color: var(--app-accent-alt-strong) !important;
-}
-:global(.cyber-menu-popper .el-menu-item.is-active) {
-  background: var(--app-accent-soft) !important;
-  color: var(--app-accent-strong) !important;
-}
-:deep(.el-menu-vertical-demo) {
-  background: linear-gradient(180deg, var(--app-surface-strong) 0%, var(--app-surface) 100%);
-  border-right: 1px solid var(--cyber-border);
-  padding: 8px;
-}
-:deep(.el-menu-vertical-demo .el-sub-menu__title),
-:deep(.el-menu-vertical-demo .el-menu-item) {
-  border-radius: 10px;
-  margin: 4px 6px;
-  padding-left: 14px;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-:deep(.el-menu-vertical-demo .el-sub-menu__title:hover),
-:deep(.el-menu-vertical-demo .el-menu-item:hover) {
-  background: var(--app-accent-alt-soft);
-  color: var(--app-accent-alt-strong);
-  transform: translateX(2px);
-}
-:deep(.el-menu-vertical-demo .el-menu-item.is-active) {
-  background: var(--app-accent-soft);
-  color: var(--app-accent);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--cyber-border);
-}
-:deep(.el-menu-vertical-demo .el-sub-menu.is-active > .el-sub-menu__title) {
-  color: var(--app-accent-strong);
-  text-shadow: 0 0 6px var(--app-accent-soft);
-}
-:deep(.el-menu-vertical-demo .el-icon) {
-  color: var(--app-accent-strong);
-}
-:deep(.el-menu-vertical-demo .el-sub-menu.is-opened > .el-sub-menu__title) {
-  background: var(--app-accent-soft);
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.avatar {
-  border: 2px solid rgba(255,255,255,0.9);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-.clickable {
-  cursor: pointer;
-}
-
-.username {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--app-text-main);
-}
-
-.logout-button {
-  background: var(--app-button-primary);
-  color: var(--app-button-text);
-  border-radius: 8px;
-  padding: 8px 16px;
-  font-size: 14px;
-  border: none;
-  box-shadow: 0 0 14px var(--app-accent-alt-soft);
-}
-
-.logout-button:hover {
-  filter: brightness(1.12);
-}
-
-.timer-pill {
-  border-radius: 999px;
-  padding: 8px 12px;
-  font-size: 13px;
-  background: var(--app-accent-soft);
-  color: var(--app-accent-strong);
-  border: 1px solid var(--cyber-border);
-}
-.timer-pill:hover {
-  background: var(--app-surface-soft);
-}
-.stopwatch-pill {
-  background: var(--app-accent-alt-soft);
-  color: var(--app-accent-alt-strong);
-  border-color: var(--app-accent-alt-soft);
-}
-.stopwatch-pill:hover {
-  background: var(--app-accent-alt-soft);
-}
-.timer-stop {
-  border-radius: 8px;
-}
-
-.chat-menu-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.unread-badge {
-  position: relative;
-  top: -1px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--app-button-text);
-  background: linear-gradient(135deg, var(--app-accent-alt), var(--app-accent));
-  box-shadow: 0 0 10px var(--app-accent-alt-soft);
-  animation: pulse-badge 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse-badge {
-  0%, 100% { box-shadow: 0 0 6px rgba(255, 0, 204, 0.4); }
-  50% { box-shadow: 0 0 14px rgba(255, 0, 204, 0.8); }
-}
-
-.content-main {
-  flex: 1;
-  overflow: auto;
-  padding: 0;
-  min-height: 0;
-}
-
-.footer {
-  text-align: center;
-  background: var(--app-surface-strong);
-  color: var(--app-text-main);
-  padding: 20px 0;
-  border-top: 1px solid var(--cyber-border);
-  flex-shrink: 0;
-}
-
-.mini-player {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.cover img {
-  width: 40px;
-  height: 40px;
-  border-radius: 4px;
-  object-fit: cover;
-}
-.info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 240px;
-}
-.title {
-  font-size: 14px;
-  font-weight: 600;
-}
-.time {
-  font-size: 12px;
-  color: var(--app-text-soft);
-}
-.track {
-  width: 280px;
-}
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.volume {
-  width: 140px;
-}
-
-@media (max-width: 768px) {
-  .menu-btn {
-    display: inline-flex;
-    font-size: 22px;
-    padding: 6px;
-  }
-  .brand-title {
-    font-size: 17px;
-  }
-  .header {
-    padding: calc(8px + env(safe-area-inset-top)) 10px 0;
-  }
-  .top-bar {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .left {
-    gap: 6px;
-    width: 100%;
-  }
-  .user-info {
-    gap: 6px;
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .username {
-    display: none;
-  }
-  .avatar {
-    height: 32px !important;
-    width: 32px !important;
-  }
-  .logout-button {
-    padding: 6px 10px;
-    font-size: 12px;
-    border-radius: 6px;
-  }
-  .timer-pill {
-    display: none;
-  }
-  .stopwatch-pill {
-    display: inline-flex;
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-  .timer-stop {
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-  .cyber-menu {
-    margin-top: 6px;
-  }
-  :deep(.cyber-menu.el-menu--horizontal > .el-menu-item),
-  :deep(.cyber-menu.el-menu--horizontal > .el-sub-menu .el-sub-menu__title) {
-    height: 38px;
-    line-height: 38px;
-    padding: 0 10px;
-    font-size: 13px;
-  }
-  .content-main {
-    -webkit-overflow-scrolling: touch;
-  }
-  .footer {
-    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
-  }
-  .mini-player {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-  }
-  .cover img {
-    width: 34px;
-    height: 34px;
-  }
-  .info {
-    min-width: 0;
-    flex: 1 1 auto;
-    max-width: 180px;
-  }
-  .title {
-    font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .time {
-    font-size: 11px;
-  }
-  .track {
-    cursor: pointer;
-    width: 100%;
-  }
-  .controls {
-    gap: 4px;
-  }
-  .controls .el-button {
-    padding: 6px 8px;
-    font-size: 16px;
-  }
-  .volume {
-    width: 80px;
-  }
-  .el-menu-vertical-demo .el-sub-menu__title,
-  .el-menu-vertical-demo .el-menu-item {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-}
-@media (max-width: 480px) {
-  .brand-title {
-    font-size: 15px;
-  }
-  .mini-player {
-    gap: 4px;
-  }
-  .info {
-    max-width: 130px;
-  }
-  .volume {
-    display: none;
-  }
-}
+.dashboard-shell { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--app-shell-bg); }
+.content-main { flex: 1; min-height: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.footer { height: auto; flex-shrink: 0; padding: 10px 28px; border-top: 1px solid var(--app-header-border); background: var(--app-surface-strong); color: var(--app-text-main); }
+.mini-player { max-width: 1120px; margin: auto; display: flex; align-items: center; gap: 20px; }
+.cover { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--app-header-border); border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: var(--app-surface-soft); color: var(--app-accent); }
+.cover img { width: 100%; height: 100%; object-fit: cover; } .info { flex: 1; min-width: 0; display: grid; gap: 6px; } .title { color: var(--app-text-main); font-size: calc(12px * var(--app-font-scale)); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.playback-progress { display: flex; align-items: center; gap: 10px; } .playback-progress > span { font-size: 10px; font-variant-numeric: tabular-nums; color: var(--app-text-muted); } .playback-progress :deep(.audio-progress) { flex: 1; min-width: 0; }
+.controls { display: flex; align-items: center; gap: 5px; } .controls button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--app-text-muted); font-size: 14px; cursor: pointer; } .controls button:hover { background: var(--app-surface-soft); color: var(--app-accent); } .controls .play-button { width: 36px; height: 36px; background: var(--app-accent-soft); color: var(--app-accent); font-size: 18px; } .controls button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.volume { display: flex; align-items: center; gap: 10px; width: 115px; color: var(--app-text-muted); } .volume :deep(.el-slider) { flex: 1; --el-slider-height: 3px; --el-slider-button-size: 9px; }
+@media (max-width: 640px) { .footer { padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); } .mini-player { gap: 12px; } .cover { width: 34px; height: 34px; border-radius: 7px; } .volume { display: none; } .controls { gap: 0; } .controls button { width: 28px; height: 32px; } .controls .play-button { width: 33px; height: 33px; } .playback-progress { gap: 6px; } .playback-progress > span:last-child { display: none; } }
 </style>
