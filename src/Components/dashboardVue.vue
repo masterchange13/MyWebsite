@@ -230,7 +230,7 @@ const seekProgress = (percent: number) => {
 </script>
 
 <style scoped>
-.dashboard-shell { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--app-shell-bg); }
+.dashboard-shell { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: transparent; }
 .content-main { flex: 1; min-height: 0; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 .footer { height: auto; flex-shrink: 0; padding: 10px 28px; border-top: 1px solid var(--app-header-border); background: var(--app-surface-strong); color: var(--app-text-main); }
 .mini-player { max-width: 1120px; margin: auto; display: flex; align-items: center; gap: 20px; }

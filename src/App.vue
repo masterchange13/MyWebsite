@@ -1,5 +1,6 @@
 <template>
   <div class="app-shell">
+    <DecorativeCanvas />
     <div v-if="websiteSettings.effectiveAppearance.show_petals" class="global-petal-layer">
       <span
         v-for="i in petals"
@@ -8,7 +9,7 @@
         :style="getPetalStyle(i)"
       ></span>
     </div>
-    <el-config-provider :locale="componentLocale"><RouterView /></el-config-provider>
+    <div class="app-content"><el-config-provider :locale="componentLocale"><RouterView /></el-config-provider></div>
   </div>
 </template>
 
@@ -26,6 +27,7 @@ import { useAppearanceStore } from '@/stores/appearanceStore'
 import { locale } from '@/i18n'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
+import DecorativeCanvas from '@/Components/DecorativeCanvas.vue'
 
 const websiteSettings = useWebsiteSettingsStore()
 const languageStore = useLanguageStore()
@@ -120,7 +122,11 @@ html, body {
 .app-shell {
   position: relative;
   height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--app-canvas-bg, var(--app-shell-bg));
 }
+.app-content { position: relative; z-index: 1; height: 100%; min-width: 0; }
 
 .global-petal-layer {
   position: fixed;

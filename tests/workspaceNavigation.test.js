@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getOrderedTopLevelMenu } from '../src/utils/siteSettings.js'
 import { installedMenu } from '../src/utils/pluginAccess.js'
-import { primaryNavigation, navigationSections, currentNavigation } from '../src/utils/workspaceNavigation.js'
+import { prominentNavigation, primaryNavigation, navigationSections, currentNavigation } from '../src/utils/workspaceNavigation.js'
 
 test('compact navigation preserves menu order and all allowed routes remain discoverable', () => {
   const available = getOrderedTopLevelMenu([], {})
@@ -31,4 +31,10 @@ test('current page matching supports nested pages without matching unrelated rou
   assert.equal(currentNavigation(entries, '/documentDetail/23').id, 'blog')
   assert.equal(currentNavigation(entries, '/calligraphy/practice').parentId, 'entertainment')
   assert.equal(currentNavigation(entries, '/research-other'), null)
+})
+
+test('plugin marketplace remains a prominent entry even without any installed tools', () => {
+  const entries = installedMenu(getOrderedTopLevelMenu([], {}), [])
+  assert.deepEqual(prominentNavigation(entries).map(entry => entry.path), ['/getDocument', '/author', '/plugins'])
+  assert.equal(prominentNavigation(entries).filter(entry => entry.id === 'plugins').length, 1)
 })

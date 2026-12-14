@@ -1,5 +1,9 @@
 const primaryIds = new Set(['research', 'plugins', 'navigator', 'appLauncher', 'blog'])
 
+export function prominentNavigation(entries) {
+  return ['blog', 'author', 'plugins'].map(id => entries.find(entry => entry.id === id)).filter(Boolean)
+}
+
 export const navigationDescriptions = {
   research: '科研方法、论文笔记与研究计划', plugins: '发现和管理你的工具', navigator: '常用网站，一处直达', appLauncher: '打开常用桌面应用', blog: '阅读与浏览站内文章',
   chat: '联系人与实时消息', changelog: '了解网站的最新变化', guide: '功能说明与使用指南', feedback: '提交建议与问题反馈', author: '关于作者与本站',

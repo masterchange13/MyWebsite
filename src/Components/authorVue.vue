@@ -1,24 +1,16 @@
 <template>
-  <div class="author-page">
-    <iframe
-      class="author-iframe"
-      src="https://masterchange13.github.io/qing.github.io/"
-      frameborder="0"
-      allowfullscreen
-    ></iframe>
-  </div>
+  <section class="author-page"><header class="author-intro"><div><span class="author-eyebrow">{{ $t('关于作者') }}</span><h1>{{ $t('保持好奇，持续创造。') }}</h1><p>{{ $t('关于我，以及那些正在探索和创造的事。') }}</p><div class="author-actions"><router-link to="/getDocument">{{ $t('阅读我的文章') }} <el-icon><ArrowRight /></el-icon></router-link><a href="https://masterchange13.github.io/qing.github.io/" target="_blank" rel="noopener noreferrer">{{ $t('独立打开个人主页') }} ↗</a></div></div><div class="author-monogram" aria-hidden="true">M<span>✳</span></div></header><div class="author-frame-heading"><span>{{ $t('个人主页') }}</span><a href="https://masterchange13.github.io/qing.github.io/" target="_blank" rel="noopener noreferrer">{{ $t('页面未显示？在新窗口打开') }} ↗</a></div><div class="author-frame"><iframe class="author-iframe" src="https://masterchange13.github.io/qing.github.io/" :title="$t('作者个人主页')" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe></div></section>
 </template>
-
+<script setup>
+import { ArrowRight } from '@element-plus/icons-vue'
+</script>
 <style scoped>
-.author-page {
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-}
-.author-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
-}
+.author-page { min-height: 100%; padding: clamp(20px,4vw,54px); box-sizing: border-box; color: var(--app-text-main); background: transparent; }
+.author-intro { display: flex; align-items: center; justify-content: space-between; gap: 28px; max-width: 1200px; margin: auto; padding: 40px; border-radius: 24px; border: 1px solid var(--app-header-border); background: linear-gradient(120deg,var(--app-surface),var(--app-surface-soft)); overflow: hidden; }
+.author-eyebrow { font-size: 11px; letter-spacing: .15em; color: var(--app-accent); } h1 { font-size: clamp(28px,4vw,46px); font-weight: 550; letter-spacing: -.04em; margin: 24px 0 16px; color: var(--app-text-strong); } p { font-size: 14px; line-height: 1.8; color: var(--app-text-muted); }
+.author-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-top: 28px; } .author-actions a { display: inline-flex; align-items: center; gap: 18px; padding: 12px 18px; min-height: 20px; color: var(--app-accent); background: var(--app-accent-soft); border: 1px solid var(--app-header-border); border-radius: 30px; font-size: 12px; text-decoration: none; } .author-actions a + a { background: none; border: 0; padding-left: 0; color: var(--app-text-muted); }
+.author-monogram { flex-shrink: 0; position: relative; width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--app-header-border); font: italic 110px Georgia,serif; color: var(--app-accent); background: var(--app-surface-soft); } .author-monogram span { position: absolute; bottom: -10px; right: -8px; font: 65px Georgia,serif; color: var(--app-accent-alt); }
+.author-frame-heading { display: flex; justify-content: space-between; gap: 20px; align-items: center; max-width: 1200px; margin: 28px auto 12px; font-size: 12px; color: var(--app-text-muted); } .author-frame-heading a { color: var(--app-accent); text-decoration: none; font-size: 11px; } .author-frame { max-width: 1200px; margin: auto; border: 1px solid var(--app-header-border); border-radius: 18px; overflow: hidden; background: var(--app-surface); } .author-iframe { display: block; width: 100%; height: 75dvh; min-height: 540px; border: 0; }
+a:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
+@media(max-width:767px) { .author-page { padding: 16px 14px 28px; } .author-intro { padding: 28px 22px; border-radius: 18px; } h1 { font-size: 28px; line-height: 1.45; } .author-monogram { display: none; } .author-actions { gap: 10px; margin-top: 20px; } .author-actions a { font-size: 12px; } .author-frame-heading { align-items: flex-start; line-height: 1.7; } .author-frame { border-radius: 12px; } .author-iframe { min-height: 480px; } }
 </style>

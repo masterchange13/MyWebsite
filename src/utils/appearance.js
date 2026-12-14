@@ -55,6 +55,20 @@ export function appearanceVars(value) {
     '--app-button-primary': accent, '--app-button-text': readableText(accent),
   })
   const primary = vars['--app-accent'], scale = Number(vars['--app-font-scale'])
+  const secondary = vars['--app-accent-alt']
+  const canvasInk = readableText(vars['--cyber-bg-1'])
+  Object.assign(vars, {
+    '--app-canvas-ink': canvasInk,
+    '--app-canvas-grid': rgba(canvasInk, .045),
+    '--app-canvas-glow': rgba(primary, .18),
+    '--app-canvas-glow-alt': rgba(secondary, .13),
+    '--app-canvas-bg': [
+      `radial-gradient(ellipse at 8% 10%, ${rgba(primary, .16)} 0%, transparent 48%)`,
+      `radial-gradient(ellipse at 92% 24%, ${rgba(secondary, .13)} 0%, transparent 44%)`,
+      `radial-gradient(ellipse at 48% 100%, ${rgba(primary, .09)} 0%, transparent 52%)`,
+      vars['--app-shell-bg'],
+    ].join(', '),
+  })
   const fontSize = size => `${Math.round(size * scale * 100) / 100}px`
   Object.assign(vars, {
     '--el-color-primary': primary, '--el-color-primary-dark-2': primary,
